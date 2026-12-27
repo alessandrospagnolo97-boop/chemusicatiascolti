@@ -3,90 +3,289 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>I miei album preferiti</title>
+<title>Atlante dei miei album</title>
 <style>
-  :root { --bg:#000; --fg:#f1efe9; --muted:#9a9890; --line:#2e2e2b; color-scheme:dark; }
+  :root {
+    --bg: #050811;
+    --bg-panel: rgba(8, 13, 26, 0.9);
+    --fg: #eef2f7;
+    --muted: #8b9bb4;
+    --line: rgba(120, 152, 198, 0.28);
+    --accent: #7ec8ff;
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
-  html, body { height:100%; overflow:hidden; overscroll-behavior:none; }
-  body { margin:0; background:#000; color:var(--fg);
-    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
 
-  /* Titolo e hint: overlay fisso, non intercetta i gesti */
-  header { position:fixed; left:0; right:0; bottom:0; z-index:4; pointer-events:none;
-    padding:36px 6vw max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent,rgba(0,0,0,.88) 65%); }
-  h1 { margin:0 0 4px; font-size:clamp(18px,4vw,28px); letter-spacing:-0.03em; }
-  header p { margin:0; color:var(--muted); max-width:52ch; line-height:1.4; font-size:12px; }
-  header .hint { margin-top:6px; font:10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.04em; }
+  /* Overlay fisso in basso: titolo, legenda e hint */
+  header {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none;
+    padding: 36px 5vw max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgba(5, 8, 17, 0.9) 70%);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0 0 4px; font-size: clamp(18px, 3.6vw, 26px); letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 52ch; line-height: 1.4; font-size: 12px; }
+  header .hint {
+    margin-top: 6px;
+    font: 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
 
-  /* Indice dei generi (fisso sopra il canvas) */
-  nav { position:fixed; top:0; left:0; right:0; z-index:5; background:var(--bg); display:flex; align-items:center; gap:14px;
-    padding:max(10px,env(safe-area-inset-top)) 6vw 10px; }
-  .current { font-size:15px; font-weight:600; }
-  /* Menu laterale */
-  .burger { width:44px; height:44px; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--bg);
-    cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
-  .burger span { display:block; width:18px; height:2px; border-radius:2px; background:var(--fg); }
-  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .25s; z-index:9; }
-  #drawer { position:fixed; top:0; left:0; bottom:0; width:min(82vw,300px); z-index:10; display:flex; flex-direction:column;
-    background:var(--bg); border-right:1px solid var(--line); transform:translateX(-100%); visibility:hidden;
-    transition:transform .25s ease, visibility 0s .25s; }
-  body.menu-open #drawer { transform:none; visibility:visible; transition:transform .25s ease; }
-  body.menu-open .scrim { opacity:1; pointer-events:auto; }
-  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:18px 20px 10px; font-weight:600; font-size:18px; }
-  .drawer-head button { width:40px; height:40px; border:0; background:none; color:var(--fg); font-size:28px; line-height:1; cursor:pointer; }
-  #drawer ul { list-style:none; margin:0; padding:0 0 max(16px,env(safe-area-inset-bottom)); overflow-y:auto; flex:1; }
-  #drawer li button { width:100%; min-height:48px; padding:12px 20px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px;
-    display:flex; justify-content:space-between; align-items:center; gap:12px; text-align:left; cursor:pointer; }
-  #drawer li button small { color:var(--muted); font-size:13px; }
-  #drawer li button:hover, #drawer li button.active { background:var(--fg); color:var(--bg); }
-  #drawer li button.active small, #drawer li button:hover small { color:inherit; opacity:.7; }
+  /* Legenda compatta visibile soprattutto in vista Macro */
+  .atlas-legend {
+    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px;
+    background: rgba(6, 10, 22, 0.78); backdrop-filter: blur(8px);
+    font: 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  }
+  .atlas-legend .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .atlas-legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  body.single-view .atlas-legend,
+  body.single-view header .hint { display: none; }
 
-  /* Infinite canvas */
-  main { position:fixed; inset:0; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none;
-    -webkit-touch-callout:none; cursor:grab; background:#000; }
-  main.grabbing { cursor:grabbing; }
-  .item { position:absolute; left:0; top:0; will-change:transform; transform-origin:0 0; }
-  .item[hidden] { display:none; }
-  .card { transition:transform .3s cubic-bezier(.2,.7,.2,1); }
-  .album a { color:inherit; text-decoration:none; display:block; -webkit-user-drag:none; }
-  .cover { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:2px;
-    background:var(--line); -webkit-user-drag:none; pointer-events:none; }
-  .title, .artist { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-  .title { margin-top:10px; font-weight:600; }
-  .artist { color:var(--muted); }
-  main:not(.single) .artist { display:none; }   /* in home solo il titolo; l'artista nelle pagine dei generi */
-  .skeleton .cover { animation:pulse 1.2s ease-in-out infinite; }
-  .error .cover { display:flex; align-items:center; justify-content:center; padding:12px;
-    font-size:12px; color:var(--muted); text-align:center; }
-  @keyframes pulse { 50% { opacity:.45; } }
-  @media (prefers-reduced-motion:reduce) { .card { transition:none; } }
+  /* Barra di navigazione superiore */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 6;
+    display: flex; align-items: center; gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 5vw 10px;
+    background: linear-gradient(rgba(5, 8, 17, 0.94), rgba(5, 8, 17, 0.65) 75%, transparent);
+    pointer-events: none;
+  }
+  nav > * { pointer-events: auto; }
+  .burger {
+    width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+    background: var(--bg-panel); cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 5px; backdrop-filter: blur(8px);
+  }
+  .burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--fg); }
+  .current {
+    font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+    padding: 8px 12px; border-radius: 999px; background: var(--bg-panel);
+    border: 1px solid var(--line); backdrop-filter: blur(8px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw;
+  }
+  .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--bg-panel); color: var(--fg);
+    font: 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .zoom-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 10px; min-height: 36px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--bg-panel);
+    font: 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase;
+  }
+  @media (max-width: 640px) {
+    .zoom-pill { display: none; }
+    .nav-btn { padding: 0 10px; font-size: 10px; }
+  }
 
-  /* Vista di un singolo genere: griglia a capo con scroll verticale (come prima), sempre su nero */
-  #gtitle { display:none; margin:0; font-size:clamp(20px,3vw,28px); letter-spacing:-0.02em; align-items:baseline; gap:10px; }
-  #gtitle span { font-size:13px; color:var(--muted); font-weight:400; letter-spacing:0; }
-  main.single { display:flex; flex-wrap:wrap; align-content:flex-start; gap:20px; padding:84px 6vw 130px;
-    overflow-y:auto; overflow-x:hidden; touch-action:pan-y; cursor:auto; user-select:auto; -webkit-user-select:auto; }
-  main.single #gtitle { display:flex; width:100%; }
-  main.single .item { position:relative; width:clamp(150px,20vw,220px) !important; transform:none !important; flex:0 0 auto; }
-  body.single-view header .hint { display:none; }
+  /* Menu laterale #drawer */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 9;
+  }
+  #drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: min(84vw, 310px); z-index: 10;
+    display: flex; flex-direction: column;
+    background: #070c18; border-right: 1px solid var(--line);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s 0.25s;
+  }
+  body.menu-open #drawer { transform: none; visibility: visible; transition: transform 0.25s ease; }
+  body.menu-open .scrim { opacity: 1; pointer-events: auto; }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px 10px; font-weight: 600; font-size: 17px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-head button {
+    width: 40px; height: 40px; border: 0; background: none; color: var(--fg);
+    font-size: 28px; line-height: 1; cursor: pointer;
+  }
+  .drawer-tools {
+    display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+  }
+  .drawer-tools button {
+    flex: 1; min-height: 36px; border-radius: 6px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03); color: var(--fg); cursor: pointer;
+    font: 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .drawer-tools button:hover { border-color: var(--accent); color: var(--accent); }
+  #drawer ul {
+    list-style: none; margin: 0; padding: 6px 0 max(16px, env(safe-area-inset-bottom));
+    overflow-y: auto; flex: 1;
+  }
+  #drawer li button {
+    width: 100%; min-height: 46px; padding: 10px 20px; border: 0; background: none;
+    color: var(--fg); font: inherit; font-size: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    text-align: left; cursor: pointer;
+  }
+  #drawer li button .genre-wrap { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  #drawer li button .swatch { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  #drawer li button small { color: var(--muted); font-size: 12px; flex: 0 0 auto; }
+  #drawer li button:hover, #drawer li button.active { background: rgba(126, 200, 255, 0.14); color: #fff; }
+  #drawer li button.active { border-left: 3px solid var(--accent); padding-left: 17px; }
+
+  /* Mondo finito cartografico (#world dentro <main>) */
+  main {
+    position: fixed; inset: 0; overflow: hidden; touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    cursor: grab; background: var(--bg);
+  }
+  main.grabbing { cursor: grabbing; }
+
+  /* Contenitore logico 3200x2200 trasformato da un'unica telecamera */
+  #world {
+    position: absolute; left: 0; top: 0;
+    width: 3200px; height: 2200px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  #atlas-svg {
+    position: absolute; inset: 0; width: 3200px; height: 2200px;
+    display: block; pointer-events: none;
+  }
+  #albums-layer {
+    position: absolute; inset: 0;
+  }
+
+  /* Stili card album */
+  .item {
+    position: absolute; left: 0; top: 0;
+    transform-origin: 50% 50%;
+  }
+  .item[hidden] { display: none; }
+  .card { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s ease; }
+  .album a { color: inherit; text-decoration: none; display: block; -webkit-user-drag: none; }
+  .cover {
+    width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 3px;
+    background: #141c2e; border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    -webkit-user-drag: none; pointer-events: none;
+  }
+  .title, .artist {
+    margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+  .title { margin-top: 7px; font-weight: 600; color: #f3f6fb; }
+  .artist { color: var(--muted); font-size: 10px; }
+  .album-meta {
+    display: none; margin-top: 2px;
+    font: 9px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em; text-transform: uppercase; color: #6e86ab;
+  }
+
+  /* ============================================================
+     ZOOM SEMANTICO (3 livelli controllati dalle classi su #world)
+     - zoom-macro : vista d'alto dell'intero atlante
+     - zoom-mid   : vista intermedia con copertine nitide e titoli
+     - zoom-close : vista ravvicinata con artista e dettagli
+     ============================================================ */
+  #world.zoom-macro .title,
+  #world.zoom-macro .artist,
+  #world.zoom-macro .album-meta { display: none; }
+  #world.zoom-macro .cover { border-color: rgba(160, 195, 240, 0.25); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  #world.zoom-macro .sector-label-macro { opacity: 1; }
+  #world.zoom-macro .sector-sub { opacity: 0.85; }
+
+  #world.zoom-mid .title { display: block; }
+  #world.zoom-mid .artist,
+  #world.zoom-mid .album-meta { display: none; }
+  #world.zoom-mid .sector-label-macro { opacity: 0.72; }
+  #world.zoom-mid .sector-sub { opacity: 0.6; }
+
+  #world.zoom-close .title,
+  #world.zoom-close .artist,
+  #world.zoom-close .album-meta { display: block; }
+  #world.zoom-close .sector-label-macro { opacity: 0.42; }
+  #world.zoom-close .sector-sub { opacity: 0.42; }
+
+  .sector-label-macro, .sector-sub { transition: opacity 0.25s ease; }
+
+  .skeleton .cover { animation: pulse 1.2s ease-in-out infinite; }
+  .error .cover {
+    display: flex; align-items: center; justify-content: center; padding: 12px;
+    font-size: 11px; color: var(--muted); text-align: center;
+  }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+
+  /* Rispetto di prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    .card, .sector-label-macro, .sector-sub, #drawer, .scrim { transition: none !important; }
+    .skeleton .cover { animation: none; }
+  }
+
+  /* Vista secondaria a griglia (attivabile esplicitamente) */
+  #gtitle {
+    display: none; margin: 0; font-size: clamp(20px, 3vw, 28px);
+    letter-spacing: -0.02em; align-items: baseline; gap: 10px;
+  }
+  #gtitle span { font-size: 13px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+  main.single {
+    display: block; overflow-y: auto; overflow-x: hidden;
+    touch-action: pan-y; cursor: auto; user-select: auto; -webkit-user-select: auto;
+    padding: 84px 6vw 130px;
+  }
+  main.single #world {
+    position: relative; width: auto; height: auto; transform: none !important;
+  }
+  main.single #atlas-svg { display: none; }
+  main.single #albums-layer {
+    position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 20px;
+  }
+  main.single #gtitle { display: flex; width: 100%; margin-bottom: 18px; }
+  main.single .item {
+    position: relative; left: auto !important; top: auto !important;
+    width: clamp(150px, 20vw, 220px) !important; transform: none !important; flex: 0 0 auto;
+  }
+  main.single .title, main.single .artist { display: block !important; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>I miei album</h1>
-  <p>Le mie reference e i dischi che ascolto di più, divisi per genere.</p>
-  <p class="hint">Trascina per esplorare · pizzica per lo zoom</p>
+  <div>
+    <h1>Atlante dei miei album</h1>
+    <p>Mappa stellare delle mie reference e dei dischi che ascolto di più, divisi per settore.</p>
+    <p class="hint">Trascina per esplorare · pizzica o usa la rotella per lo zoom</p>
+  </div>
+  <div class="atlas-legend" id="legend" aria-label="Legenda biomi"></div>
 </header>
 
 <nav id="nav"></nav>
-<main id="genres"></main>
+<main id="genres">
+  <h2 id="gtitle"></h2>
+  <div id="world" class="zoom-macro">
+    <svg id="atlas-svg" viewBox="0 0 3200 2200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <div id="albums-layer"></div>
+  </div>
+</main>
 
 <script>
-/* I generi e gli album si gestiscono in data/albums.txt:
+/* =====================================================================
+   PARSING, CACHE E RECUPERO METADATI (mantenuti intatti)
+   I generi e gli album si gestiscono in data/albums.txt:
    "# Genere" apre un genere, ogni riga sotto è un link.
-   Opzionale, per correggere i dati:  link | Artista | Titolo */
+   Opzionale, per correggere i dati:  link | Artista | Titolo
+   ===================================================================== */
 function parseAlbums(text) {
   const genres = [];
   let cur = null;
@@ -107,14 +306,11 @@ function parseAlbums(text) {
   return genres;
 }
 
-
 const CACHE_KEY = "album-cache-v4";   // v4: scarta i dati errati salvati dalle versioni precedenti
 let cache = {};
 try { cache = JSON.parse(localStorage.getItem(CACHE_KEY)) || {}; } catch (e) {}
 const saveCache = () => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) {} };
 
-// L'oEmbed di Spotify non dà l'artista: lo leggo da fonti che lo dichiarano per quel preciso link
-// (mai da ricerche per titolo, che possono restituire un altro album).
 async function artistFromEmbed(clean) {
   const m = clean.match(/\/(album|track)\/([A-Za-z0-9]+)/);
   const r = await fetch("https://open.spotify.com/embed/" + m[1] + "/" + m[2]);
@@ -134,8 +330,6 @@ async function artistFromEmbed(clean) {
   return name;
 }
 
-// Piano B: ricerca iTunes, accettata solo se il titolo coincide esattamente (senza "(Deluxe)" ecc.).
-// Se non c'è una corrispondenza esatta l'artista resta vuoto invece di indovinare.
 const norm = s => (s || "").replace(/\s*[\(\[].*$/, "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
 async function artistFromItunes(title) {
   const r = await fetch("https://itunes.apple.com/search?entity=album&limit=10&country=it&term=" + encodeURIComponent(title));
@@ -149,7 +343,6 @@ async function artistSpotify(clean, title) {
   return artistFromItunes(title);
 }
 
-// Spotify: titolo e copertina subito (oEmbed), l'artista arriva dopo. Se non è verificabile resta vuoto.
 async function fromSpotify(url, onUpdate) {
   const m = url.match(/open\.spotify\.com\/(?:[a-z-]+\/)?(album|track)\/([A-Za-z0-9]+)/);
   if (!m) throw new Error("link Spotify non valido");
@@ -193,155 +386,637 @@ async function resolve(url, onUpdate) {
 function makeCard() {
   const el = document.createElement("div");
   el.className = "item album skeleton";
-  el.innerHTML = '<div class="card"><a target="_blank" rel="noopener" draggable="false"><img class="cover" alt="" draggable="false" decoding="async">' +
-    '<p class="title">&nbsp;</p><p class="artist">&nbsp;</p></a></div>';
+  el.innerHTML =
+    '<div class="card">' +
+      '<a target="_blank" rel="noopener" draggable="false">' +
+        '<img class="cover" alt="" draggable="false" decoding="async">' +
+        '<p class="title">&nbsp;</p>' +
+        '<p class="artist">&nbsp;</p>' +
+        '<p class="album-meta">&nbsp;</p>' +
+      '</a>' +
+    '</div>';
   return el;
 }
 
-function fill(el, a) {
+function fill(el, a, sectorLabel) {
   el.classList.remove("skeleton");
   el.querySelector("a").href = a.url;
   const img = el.querySelector("img");
   img.src = a.cover; img.alt = "Copertina di " + a.title;
   el.querySelector(".title").textContent = a.title;
   el.querySelector(".artist").textContent = a.artist || "";
+  const meta = el.querySelector(".album-meta");
+  if (meta) meta.textContent = sectorLabel || "";
 }
 
 function fail(el, url, err) {
   el.classList.remove("skeleton"); el.classList.add("error");
-  el.querySelector(".card").innerHTML = '<a href="' + url + '" target="_blank" rel="noopener" draggable="false"><div class="cover">Impossibile caricare<br>questo link</div>' +
-    '<p class="title">' + url.replace(/^https?:\/\//, "").slice(0, 40) + '…</p></a>';
+  el.querySelector(".card").innerHTML =
+    '<a href="' + url + '" target="_blank" rel="noopener" draggable="false">' +
+      '<div class="cover">Impossibile caricare<br>questo link</div>' +
+      '<p class="title">' + url.replace(/^https?:\/\//, "").slice(0, 40) + '…</p>' +
+    '</a>';
   console.warn("Album non risolto:", url, err);
 }
 
-const slug = s => "g-" + s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+const slug = s => "g-" + s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* =====================================================================
+   CONFIGURAZIONE DELL'ATLANTE (mondo finito 3200x2200)
+   - Coordinate regioni (cx, cy) dei 4 settori principali + fallback
+   - Colori a bassa saturazione per non coprire le copertine
+   - Soglie di zoom semantico
+   ===================================================================== */
+const WORLD_W = 3200;
+const WORLD_H = 2200;
+
+// Soglie di zoom semantico
+const Z_MACRO_MAX = 0.62;   // sotto: vista d'alto (nomi settori, copertine pulite)
+const Z_CLOSE_MIN = 1.15;   // sopra: vista ravvicinata (artista + coordinate)
+const Z_MIN = 0.24;
+const Z_MAX = 2.1;
+
+// Settori principali richiesti + fallback per gli altri generi in data/albums.txt
+const SECTOR_PRESETS = {
+  "g-jazz": {
+    sectorName: "Settore Elettro",
+    biome: "Ionico",
+    cx: 660, cy: 560, radius: 245,
+    color: "#3f8ec4", fill: "rgba(56, 128, 190, 0.14)", stroke: "rgba(92, 168, 224, 0.48)",
+    code: "E-01"
+  },
+  "g-hip-hop": {
+    sectorName: "Settore Ghiaccio",
+    biome: "Cristallino",
+    cx: 2500, cy: 560, radius: 255,
+    color: "#6ba9c9", fill: "rgba(115, 178, 214, 0.13)", stroke: "rgba(155, 212, 240, 0.46)",
+    code: "G-02"
+  },
+  "g-rock": {
+    sectorName: "Settore Lava",
+    biome: "Magmatico",
+    cx: 660, cy: 1620, radius: 245,
+    color: "#b85843", fill: "rgba(176, 72, 52, 0.15)", stroke: "rgba(214, 108, 82, 0.48)",
+    code: "L-03"
+  },
+  "g-pop": {
+    sectorName: "Settore Montagna",
+    biome: "Topografico",
+    cx: 2500, cy: 1620, radius: 245,
+    color: "#5c8f78", fill: "rgba(82, 138, 112, 0.14)", stroke: "rgba(118, 176, 148, 0.46)",
+    code: "M-04"
+  },
+  // Settori derivati / complementari per i generi presenti in data/albums.txt
+  "g-pop-alternative": {
+    sectorName: "Settore Faglia",
+    biome: "Ardesia",
+    cx: 1860, cy: 540, radius: 270,
+    color: "#6c879e", fill: "rgba(98, 126, 152, 0.12)", stroke: "rgba(138, 168, 196, 0.36)",
+    code: "F-05"
+  },
+  "g-indie-folk": {
+    sectorName: "Settore Brughiera",
+    biome: "Muschio",
+    cx: 1820, cy: 1120, radius: 245,
+    color: "#7a9163", fill: "rgba(112, 138, 86, 0.12)", stroke: "rgba(148, 176, 116, 0.36)",
+    code: "B-06"
+  },
+  "g-neo-soul": {
+    sectorName: "Settore Nebulosa",
+    biome: "Indaco",
+    cx: 1180, cy: 480, radius: 235,
+    color: "#7b6ea8", fill: "rgba(114, 98, 166, 0.12)", stroke: "rgba(154, 138, 206, 0.36)",
+    code: "N-07"
+  },
+  "g-r-b": {
+    sectorName: "Settore Plasma",
+    biome: "Velluto",
+    cx: 1220, cy: 960, radius: 200,
+    color: "#9a6c8e", fill: "rgba(148, 98, 136, 0.12)", stroke: "rgba(186, 132, 172, 0.36)",
+    code: "P-08"
+  },
+  "g-soul": {
+    sectorName: "Settore Aurora",
+    biome: "Ambra",
+    cx: 600, cy: 1030, radius: 175,
+    color: "#a88b5a", fill: "rgba(164, 134, 82, 0.12)", stroke: "rgba(202, 172, 114, 0.36)",
+    code: "A-09"
+  },
+  "g-rock-alternative": {
+    sectorName: "Settore Basalto",
+    biome: "Rame",
+    cx: 1200, cy: 1460, radius: 185,
+    color: "#9e684e", fill: "rgba(152, 96, 70, 0.12)", stroke: "rgba(190, 128, 100, 0.36)",
+    code: "R-10"
+  },
+  "g-post-rock": {
+    sectorName: "Settore Cenere",
+    biome: "Vulcanico",
+    cx: 1180, cy: 1840, radius: 170,
+    color: "#807b82", fill: "rgba(122, 116, 124, 0.12)", stroke: "rgba(160, 154, 162, 0.36)",
+    code: "C-11"
+  },
+  "g-metal": {
+    sectorName: "Settore Ossidiana",
+    biome: "Ferroso",
+    cx: 360, cy: 1320, radius: 165,
+    color: "#7f5258", fill: "rgba(122, 76, 82, 0.14)", stroke: "rgba(168, 104, 112, 0.38)",
+    code: "O-12"
+  },
+  "g-punk": {
+    sectorName: "Settore Scintilla",
+    biome: "Corallo",
+    cx: 360, cy: 1880, radius: 160,
+    color: "#b06666", fill: "rgba(170, 94, 94, 0.12)", stroke: "rgba(208, 128, 128, 0.36)",
+    code: "S-13"
+  },
+  "g-album-live": {
+    sectorName: "Settore Arena",
+    biome: "Stratosfera",
+    cx: 2040, cy: 1820, radius: 225,
+    color: "#5f7ea3", fill: "rgba(88, 118, 156, 0.12)", stroke: "rgba(128, 162, 202, 0.36)",
+    code: "V-14"
+  }
+};
+
+// Rotte iperspaziali richieste: Jazz -> Hip-hop, Hip-hop -> Pop, Rock -> Pop
+const HYPERSPACE_ROUTES = [
+  { from: "g-jazz", to: "g-hip-hop", label: "ROTTA IONICO-CRISTALLINA" },
+  { from: "g-hip-hop", to: "g-pop", label: "CORRIDOIO NORD-SUD" },
+  { from: "g-rock", to: "g-pop", label: "ASSE MAGMA-VETTA" }
+];
+
+// Colori di fallback per eventuali nuovi generi aggiunti in data/albums.txt
+const FALLBACK_COLORS = ["#6b8aa6", "#8c7b9e", "#6f9482", "#a17d63", "#7e8a6b", "#8a6d7b"];
+function getSectorConfig(id, name, idx) {
+  if (SECTOR_PRESETS[id]) return { id, name, ...SECTOR_PRESETS[id] };
+  const angle = (idx * 2.39996) % (Math.PI * 2);
+  const cx = Math.round(1600 + Math.cos(angle) * 760);
+  const cy = Math.round(1100 + Math.sin(angle) * 520);
+  const color = FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
+  return {
+    id, name,
+    sectorName: "Settore " + name,
+    biome: "Frontiera",
+    cx, cy, radius: 190,
+    color, fill: "rgba(110, 140, 175, 0.11)", stroke: "rgba(150, 180, 215, 0.36)",
+    code: "X-" + String(idx + 1).padStart(2, "0")
+  };
+}
+
+/* =====================================================================
+   RIFERIMENTI DOM E STATO TELECAMERA
+   ===================================================================== */
 const main = document.getElementById("genres");
-const gtitle = document.createElement("h2");
-gtitle.id = "gtitle";
-main.append(gtitle);
+const world = document.getElementById("world");
+const svg = document.getElementById("atlas-svg");
+const albumsLayer = document.getElementById("albums-layer");
+const gtitle = document.getElementById("gtitle");
 const nav = document.getElementById("nav");
+const legendEl = document.getElementById("legend");
 
-/* ---------- Infinite canvas ---------- */
-const TXT = 30;                     // altezza riservata al testo sotto la copertina
+const sectors = [];                 // array di configurazioni settore attive
+const sectorMap = new Map();        // id -> config
 const items = [];                   // { el, genre, bx, by, sz }
-let active = [], W = 1, H = 1, CW = 1, CH = 1, lastSig = "";
-const cam = { x: 0, y: 0 };
-let vx = 0, vy = 0, raf = 0, last = 0, single = false;
-const ZMIN = 0.55, ZMAX = 1.6;      // limiti dello zoom
-let z = 1;
-const clampZ = v => Math.min(ZMAX, Math.max(ZMIN, v));
-// Zoom attorno al punto (cx,cy) dello schermo: il punto sotto le dita resta fermo
-function setZoom(nz, cx, cy) {
-  nz = clampZ(nz);
-  cam.x += cx / nz - cx / z; cam.y += cy / nz - cy / z; z = nz;
-}
 
-function mulberry32(a) {            // PRNG con seed fisso: layout stabile
-  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-}
-const wrap = (v, size, off) => ((v - off) % size + size) % size + off;
+// Stato telecamera: translate3d(tx, ty, 0) scale(z)
+let tx = 0, ty = 0, z = 0.45;
+let vx = 0, vy = 0, raf = 0, last = 0;
+let single = false;                 // false = Atlante, true = vista griglia secondaria
+let currentGenreId = "all";
+let anim = null;                    // fly-to in corso
 
-function render() {
-  for (const it of active) {
-    const x = wrap(it.bx + cam.x, W, -CW) * z, y = wrap(it.by + cam.y, H, -CH) * z;
-    it.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(" + z.toFixed(3) + ")";
+const clampZ = v => Math.min(Z_MAX, Math.max(Z_MIN, v));
+
+function updateSemanticZoom() {
+  const mode = z < Z_MACRO_MAX ? "zoom-macro" : z < Z_CLOSE_MIN ? "zoom-mid" : "zoom-close";
+  world.classList.remove("zoom-macro", "zoom-mid", "zoom-close");
+  world.classList.add(mode);
+  if (zoomReadout) {
+    const label = mode === "zoom-macro" ? "Macro" : mode === "zoom-mid" ? "Medio" : "Ravvicinato";
+    zoomReadout.textContent = label + " · " + Math.round(z * 100) + "%";
   }
 }
 
-/* Il "mondo" è una tessera W×H, più grande dello schermo, che si ripete all'infinito:
-   ogni album compare una volta sola e viene riposizionato quando esce dallo schermo.
-   Ogni album vive in una propria cella con jitter casuale → nessuna sovrapposizione. */
-function layout(force) {
-  if (single) { active = []; lastSig = ""; return; }   // vista genere: griglia CSS, nessun posizionamento
+function clampCamera() {
+  // Mantiene il mondo finito sempre raggiungibile senza perdersi nel vuoto
   const vw = window.innerWidth, vh = window.innerHeight;
-  const S = Math.round(Math.min(Math.max(Math.min(vw, vh) * 0.36, 124), 210) / 4) * 4;
-  active = items.filter(it => !it.el.hidden);
-  const n = Math.max(active.length, 1);
-  const cw = Math.round(S * 1.3), ch = Math.round(S * 1.12 + TXT);
-  const minC = Math.ceil((vw / ZMIN + cw) / cw), minR = Math.ceil((vh / ZMIN + ch) / ch);
-  const cols = Math.max(minC, Math.ceil(Math.sqrt(n * ch / cw)));
-  const rows = Math.max(minR, Math.ceil(n / cols));
-  const sig = [S, cols, rows, active.length].join();
-  if (!force && sig === lastSig) return;
-  lastSig = sig;
-  CW = cw; CH = ch; W = cols * cw; H = rows * ch;
-
-  const rng = mulberry32(20240607);
-  const cells = Array.from({ length: cols * rows }, (_, i) => i);
-  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
-  active.forEach((it, i) => {
-    const c = cells[i], sz = Math.round(S * (0.72 + 0.28 * rng()));
-    it.sz = sz; it.el.style.width = sz + "px";
-    it.bx = (c % cols) * cw + rng() * (cw - sz);
-    it.by = Math.floor(c / cols) * ch + rng() * (ch - sz - TXT);
-  });
-  render();
+  const padX = vw * 0.45, padY = vh * 0.45;
+  const minTx = Math.min(padX, vw - WORLD_W * z - padX);
+  const maxTx = Math.max(vw - WORLD_W * z - padX, padX);
+  const minTy = Math.min(padY, vh - WORLD_H * z - padY);
+  const maxTy = Math.max(vh - WORLD_H * z - padY, padY);
+  if (tx < minTx) tx = minTx;
+  if (tx > maxTx) tx = maxTx;
+  if (ty < minTy) ty = minTy;
+  if (ty > maxTy) ty = maxTy;
 }
+
+function applyCamera() {
+  if (single) return;
+  clampCamera();
+  world.style.transform =
+    "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + z.toFixed(4) + ")";
+  updateSemanticZoom();
+}
+
+// Zoom attorno al punto (sx, sy) dello schermo
+function setZoomAt(nz, sx, sy) {
+  nz = clampZ(nz);
+  const wx = (sx - tx) / z;
+  const wy = (sy - ty) / z;
+  z = nz;
+  tx = sx - wx * z;
+  ty = sy - wy * z;
+}
+
+function fitAllTransform() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const topPad = 64, botPad = 76, sidePad = 24;
+  const fitZ = clampZ(Math.min((vw - sidePad * 2) / WORLD_W, (vh - topPad - botPad) / WORLD_H));
+  const fitTx = (vw - WORLD_W * fitZ) / 2;
+  const fitTy = topPad + (vh - topPad - botPad - WORLD_H * fitZ) / 2;
+  return { tx: fitTx, ty: fitTy, z: fitZ };
+}
+
+function sectorTransform(sec) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const targetSpan = (sec.radius * 2) + 220;
+  const targetZ = clampZ(Math.min(vw / targetSpan, (vh - 140) / targetSpan, 1.35));
+  const targetTx = vw / 2 - sec.cx * targetZ;
+  const targetTy = vh / 2 - sec.cy * targetZ - 10;
+  return { tx: targetTx, ty: targetTy, z: targetZ };
+}
+
+function flyTo(target, instant) {
+  vx = vy = 0;
+  if (instant || reducedMotion()) {
+    anim = null;
+    tx = target.tx; ty = target.ty; z = target.z;
+    applyCamera();
+    return;
+  }
+  anim = {
+    start: performance.now(),
+    dur: 680,
+    from: { tx, ty, z },
+    to: target
+  };
+  kick();
+}
+
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 
 function tick(t) {
   raf = 0;
-  const dt = Math.min(32, t - last || 16); last = t;
-  if (!dragging) {
-    const f = Math.pow(0.95, dt / 16.67);
-    vx *= f; vy *= f; cam.x += vx * dt; cam.y += vy * dt;
+  const dt = Math.min(32, t - last || 16);
+  last = t;
+
+  if (anim) {
+    const p = Math.min(1, (t - anim.start) / anim.dur);
+    const e = easeOutCubic(p);
+    tx = anim.from.tx + (anim.to.tx - anim.from.tx) * e;
+    ty = anim.from.ty + (anim.to.ty - anim.from.ty) * e;
+    z = anim.from.z + (anim.to.z - anim.from.z) * e;
+    if (p >= 1) anim = null;
+    applyCamera();
+    if (anim) raf = requestAnimationFrame(tick);
+    return;
   }
-  render();
-  if (dragging || Math.hypot(vx, vy) > 0.01) raf = requestAnimationFrame(tick);
+
+  if (!dragging) {
+    const f = Math.pow(0.93, dt / 16.67);
+    vx *= f; vy *= f;
+    tx += vx * dt; ty += vy * dt;
+  }
+  applyCamera();
+  if (dragging || Math.hypot(vx, vy) > 0.02) raf = requestAnimationFrame(tick);
 }
 function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
 
-// Trascinamento (mouse, touch, penna) con inerzia + pinch a due dita
+/* =====================================================================
+   SFONDO SVG VETTORIALE (Atlante stellare dentro #world)
+   ===================================================================== */
+function elSVG(tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  return el;
+}
+
+function buildAtlasSVG() {
+  svg.innerHTML = "";
+  const defs = elSVG("defs");
+
+  // Sfondo blu-nero siderale profondo
+  const bgGrad = elSVG("radialGradient", { id: "space-grad", cx: "50%", cy: "50%", r: "65%" });
+  bgGrad.append(
+    elSVG("stop", { offset: "0%", "stop-color": "#0c1528" }),
+    elSVG("stop", { offset: "58%", "stop-color": "#070c18" }),
+    elSVG("stop", { offset: "100%", "stop-color": "#04060d" })
+  );
+  defs.append(bgGrad);
+
+  // Glow leggero per le rotte iperspaziali
+  const glow = elSVG("filter", { id: "route-glow", x: "-20%", y: "-20%", width: "140%", height: "140%" });
+  glow.append(
+    elSVG("feGaussianBlur", { stdDeviation: "3.5", result: "blur" }),
+    elSVG("feMerge")
+  );
+  glow.lastChild.append(
+    elSVG("feMergeNode", { in: "blur" }),
+    elSVG("feMergeNode", { in: "SourceGraphic" })
+  );
+  defs.append(glow);
+  svg.append(defs);
+
+  // Base
+  svg.append(elSVG("rect", { x: 0, y: 0, width: WORLD_W, height: WORLD_H, fill: "url(#space-grad)" }));
+
+  // Campo stellare deterministico
+  const starRng = mulberry32(421977);
+  const stars = elSVG("g", { opacity: "0.7" });
+  for (let i = 0; i < 260; i++) {
+    const cx = Math.round(starRng() * WORLD_W);
+    const cy = Math.round(starRng() * WORLD_H);
+    const r = (starRng() * 1.3 + 0.4).toFixed(2);
+    const op = (starRng() * 0.55 + 0.15).toFixed(2);
+    stars.append(elSVG("circle", { cx, cy, r, fill: "#dbe8ff", opacity: op }));
+  }
+  svg.append(stars);
+
+  // Reticolo cartografico (16 colonne A-P, 11 righe 01-11)
+  const grid = elSVG("g", { stroke: "rgba(120,152,198,0.12)", "stroke-width": 1 });
+  const cols = 16, rows = 11;
+  const cw = WORLD_W / cols, ch = WORLD_H / rows;
+  const coords = elSVG("g", {
+    fill: "rgba(139,155,180,0.58)",
+    "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
+    "font-size": 15,
+    "letter-spacing": "0.14em"
+  });
+  for (let c = 0; c <= cols; c++) {
+    const x = c * cw;
+    grid.append(elSVG("line", { x1: x, y1: 0, x2: x, y2: WORLD_H }));
+    if (c < cols) {
+      const label = String.fromCharCode(65 + c);
+      const tTop = elSVG("text", { x: x + cw / 2, y: 34, "text-anchor": "middle" });
+      tTop.textContent = label;
+      const tBot = elSVG("text", { x: x + cw / 2, y: WORLD_H - 18, "text-anchor": "middle" });
+      tBot.textContent = label;
+      coords.append(tTop, tBot);
+    }
+  }
+  for (let r = 0; r <= rows; r++) {
+    const y = r * ch;
+    grid.append(elSVG("line", { x1: 0, y1: y, x2: WORLD_W, y2: y }));
+    if (r < rows) {
+      const label = String(r + 1).padStart(2, "0");
+      const tL = elSVG("text", { x: 22, y: y + ch / 2 + 5 });
+      tL.textContent = label;
+      const tR = elSVG("text", { x: WORLD_W - 22, y: y + ch / 2 + 5, "text-anchor": "end" });
+      tR.textContent = label;
+      coords.append(tL, tR);
+    }
+  }
+  svg.append(grid, coords);
+
+  // Cornice tecnica dell'atlante
+  const frame = elSVG("g", { fill: "none", stroke: "rgba(126,200,255,0.28)", "stroke-width": 2 });
+  frame.append(elSVG("rect", { x: 54, y: 54, width: WORLD_W - 108, height: WORLD_H - 108, rx: 4 }));
+  frame.append(elSVG("rect", { x: 64, y: 64, width: WORLD_W - 128, height: WORLD_H - 128, stroke: "rgba(126,200,255,0.12)", "stroke-width": 1 }));
+  svg.append(frame);
+
+  // Biomi dei settori (forme organiche / cerchi concentrici a bassa saturazione)
+  const biomeLayer = elSVG("g");
+  const labelLayer = elSVG("g");
+
+  sectors.forEach(sec => {
+    const g = elSVG("g");
+    // Alone esterno sfumato del bioma
+    g.append(elSVG("circle", {
+      cx: sec.cx, cy: sec.cy, r: sec.radius + 42,
+      fill: sec.fill, stroke: sec.stroke, "stroke-width": 1.2,
+      "stroke-dasharray": "8 8", opacity: "0.75"
+    }));
+    // Anello orbitale interno
+    g.append(elSVG("circle", {
+      cx: sec.cx, cy: sec.cy, r: sec.radius - 12,
+      fill: "none", stroke: sec.stroke, "stroke-width": 1, opacity: "0.35"
+    }));
+    // Dettaglio grafico per bioma principale
+    if (sec.biome === "Topografico") {
+      // Curve di livello per Settore Montagna
+      for (let k = 0.45; k <= 0.85; k += 0.2) {
+        g.append(elSVG("ellipse", {
+          cx: sec.cx, cy: sec.cy, rx: sec.radius * k, ry: sec.radius * (k * 0.72),
+          fill: "none", stroke: sec.stroke, "stroke-width": 1, opacity: "0.35"
+        }));
+      }
+    } else if (sec.biome === "Cristallino") {
+      // Esagono cristallino per Settore Ghiaccio
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        pts.push((sec.cx + Math.cos(a) * sec.radius * 0.82).toFixed(1) + "," + (sec.cy + Math.sin(a) * sec.radius * 0.82).toFixed(1));
+      }
+      g.append(elSVG("polygon", {
+        points: pts.join(" "), fill: "none", stroke: sec.stroke, "stroke-width": 1.2, opacity: "0.45"
+      }));
+    } else if (sec.biome === "Ionico") {
+      // Croce ionica / onde per Settore Elettro
+      g.append(elSVG("line", { x1: sec.cx - sec.radius, y1: sec.cy, x2: sec.cx + sec.radius, y2: sec.cy, stroke: sec.stroke, "stroke-width": 1, opacity: "0.28" }));
+      g.append(elSVG("line", { x1: sec.cx, y1: sec.cy - sec.radius, x2: sec.cx, y2: sec.cy + sec.radius, stroke: sec.stroke, "stroke-width": 1, opacity: "0.28" }));
+    } else if (sec.biome === "Magmatico") {
+      // Fissure / anelli irregolari per Settore Lava
+      g.append(elSVG("circle", { cx: sec.cx, cy: sec.cy, r: sec.radius * 0.52, fill: "rgba(184,88,67,0.12)", stroke: sec.stroke, "stroke-width": 1.5, opacity: "0.5" }));
+    }
+    biomeLayer.append(g);
+
+    // Etichetta cartografica del settore (visibile in Macro, attenuata in Close)
+    const title = elSVG("text", {
+      x: sec.cx, y: sec.cy - sec.radius - 18,
+      "text-anchor": "middle", fill: "#eef2f7",
+      class: "sector-label-macro",
+      "font-family": '"Helvetica Neue",Helvetica,Arial,sans-serif',
+      "font-size": 28, "font-weight": 700, "letter-spacing": "0.12em"
+    });
+    title.textContent = sec.sectorName.toUpperCase();
+
+    const sub = elSVG("text", {
+      x: sec.cx, y: sec.cy - sec.radius + 6,
+      "text-anchor": "middle", fill: sec.color,
+      class: "sector-sub",
+      "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
+      "font-size": 14, "letter-spacing": "0.14em"
+    });
+    sub.textContent = sec.code + " · " + sec.name.toUpperCase() + " (" + sec.biome.toUpperCase() + ")";
+
+    labelLayer.append(title, sub);
+  });
+  svg.append(biomeLayer);
+
+  // Rotte iperspaziali principali
+  const routes = elSVG("g", { filter: "url(#route-glow)" });
+  HYPERSPACE_ROUTES.forEach(rt => {
+    const a = sectorMap.get(rt.from);
+    const b = sectorMap.get(rt.to);
+    if (!a || !b) return;
+    const mx = (a.cx + b.cx) / 2;
+    const my = (a.cy + b.cy) / 2;
+    // Leggera curvatura verso il centro dell'atlante
+    const qx = mx + (WORLD_W / 2 - mx) * 0.16;
+    const qy = my + (WORLD_H / 2 - my) * 0.16;
+    const d = "M " + a.cx + " " + a.cy + " Q " + qx + " " + qy + " " + b.cx + " " + b.cy;
+
+    routes.append(elSVG("path", {
+      d, fill: "none", stroke: "rgba(126,200,255,0.62)",
+      "stroke-width": 2.6, "stroke-dasharray": "12 10", "stroke-linecap": "round"
+    }));
+    const rLabel = elSVG("text", {
+      x: qx, y: qy - 12, "text-anchor": "middle",
+      fill: "rgba(165,212,255,0.68)",
+      "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
+      "font-size": 12, "letter-spacing": "0.16em"
+    });
+    rLabel.textContent = rt.label;
+    routes.append(rLabel);
+  });
+  svg.append(routes, labelLayer);
+
+  // Rosa dei venti / Bussola in basso a destra del frame
+  const compass = elSVG("g", { transform: "translate(3020, 2020)", opacity: "0.55" });
+  compass.append(
+    elSVG("circle", { cx: 0, cy: 0, r: 46, fill: "none", stroke: "#7ec8ff", "stroke-width": 1.2 }),
+    elSVG("line", { x1: 0, y1: -56, x2: 0, y2: 56, stroke: "#7ec8ff", "stroke-width": 1 }),
+    elSVG("line", { x1: -56, y1: 0, x2: 56, y2: 0, stroke: "#7ec8ff", "stroke-width": 1 }),
+    elSVG("polygon", { points: "0,-42 7,0 0,8 -7,0", fill: "#7ec8ff" })
+  );
+  const nTxt = elSVG("text", { x: 0, y: -64, "text-anchor": "middle", fill: "#7ec8ff", "font-family": "ui-monospace,monospace", "font-size": 13, "letter-spacing": "0.1em" });
+  nTxt.textContent = "N";
+  compass.append(nTxt);
+  svg.append(compass);
+}
+
+/* =====================================================================
+   POSIZIONAMENTO DETERMINISTICO IN CLUSTER/ORBITE SENZA SOVRAPPOSIZIONI
+   ===================================================================== */
+function positionAlbums() {
+  const byGenre = new Map();
+  items.forEach(it => {
+    if (!byGenre.has(it.genre)) byGenre.set(it.genre, []);
+    byGenre.get(it.genre).push(it);
+  });
+
+  byGenre.forEach((list, genreId) => {
+    const sec = sectorMap.get(genreId);
+    if (!sec) return;
+    const rng = mulberry32(genreId.split("").reduce((acc, ch) => acc + ch.charCodeAt(0) * 31, 1337));
+    const n = list.length;
+    const sz = n === 1 ? 132 : n <= 3 ? 116 : n <= 6 ? 104 : 92;
+
+    list.forEach((it, i) => {
+      let x = sec.cx, y = sec.cy;
+      if (n === 1) {
+        x = sec.cx; y = sec.cy;
+      } else if (n <= 4) {
+        const angle = (Math.PI * 2 * i) / n + rng() * 0.25;
+        const r = sec.radius * 0.48;
+        x = sec.cx + Math.cos(angle) * r;
+        y = sec.cy + Math.sin(angle) * r;
+      } else {
+        // Spirale di Fibonacci / orbite concentriche deterministiche
+        const ring = i < 1 ? 0 : i < 6 ? 1 : 2;
+        const ringCount = ring === 0 ? 1 : ring === 1 ? Math.min(5, n - 1) : n - 6;
+        const ringIdx = ring === 0 ? 0 : ring === 1 ? i - 1 : i - 6;
+        const angle = ring === 0 ? 0 : (Math.PI * 2 * ringIdx) / ringCount + ring * 0.55;
+        const r = ring === 0 ? 0 : ring === 1 ? sec.radius * 0.5 : sec.radius * 0.86;
+        x = sec.cx + Math.cos(angle) * r;
+        y = sec.cy + Math.sin(angle) * r;
+      }
+      it.bx = x; it.by = y; it.sz = sz;
+      it.el.style.width = sz + "px";
+      it.el.style.left = Math.round(x - sz / 2) + "px";
+      it.el.style.top = Math.round(y - sz / 2) + "px";
+    });
+  });
+}
+
+/* =====================================================================
+   INTERAZIONE: PAN CON INERZIA, PINCH, ROTELLA, BLOCCO CLICK DOPO DRAG
+   ===================================================================== */
 const ptrs = new Map();
-let down = false, dragging = false, justDragged = false, pid = 0, sx = 0, sy = 0, lx = 0, ly = 0, lt = 0, pinch = null;
+let down = false, dragging = false, justDragged = false, pid = 0;
+let sx = 0, sy = 0, lx = 0, ly = 0, lt = 0, pinch = null;
+
 function startPinch() {
   const [a, b] = [...ptrs.values()];
   pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
-  down = true; dragging = true; justDragged = true; vx = vy = 0;
+  down = true; dragging = true; justDragged = true; vx = vy = 0; anim = null;
   for (const id of ptrs.keys()) { try { main.setPointerCapture(id); } catch (err) {} }
-  main.classList.add("grabbing"); kick();
+  main.classList.add("grabbing");
+  kick();
 }
+
 main.addEventListener("pointerdown", e => {
   if (single || (e.pointerType === "mouse" && e.button !== 0)) return;
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 2) { startPinch(); return; }
   if (ptrs.size > 2) return;
-  down = true; dragging = false; pid = e.pointerId;
+  down = true; dragging = false; pid = e.pointerId; anim = null;
   sx = lx = e.clientX; sy = ly = e.clientY; lt = e.timeStamp; vx = vy = 0;
 });
+
 main.addEventListener("pointermove", e => {
   const p = ptrs.get(e.pointerId);
   if (p) { p.x = e.clientX; p.y = e.clientY; }
   if (pinch) {
     if (ptrs.size < 2) return;
     const [a, b] = [...ptrs.values()];
-    const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    setZoom(pinch.z * d / pinch.d, mx, my);
-    cam.x += (mx - pinch.mx) / z; cam.y += (my - pinch.my) / z;
-    pinch.mx = mx; pinch.my = my; kick(); return;
+    const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    setZoomAt(pinch.z * d / pinch.d, mx, my);
+    tx += mx - pinch.mx; ty += my - pinch.my;
+    pinch.mx = mx; pinch.my = my;
+    kick();
+    return;
   }
   if (!down || e.pointerId !== pid) return;
   if (!dragging) {
-    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;   // soglia: sotto è un tap/click
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
     dragging = true; justDragged = true;
     try { main.setPointerCapture(pid); } catch (err) {}
     main.classList.add("grabbing");
-    lx = e.clientX; ly = e.clientY; lt = e.timeStamp; kick(); return;
+    lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+    kick();
+    return;
   }
-  const dt = Math.max(1, e.timeStamp - lt), dx = (e.clientX - lx) / z, dy = (e.clientY - ly) / z;
-  cam.x += dx; cam.y += dy;
-  vx = 0.8 * (dx / dt) + 0.2 * vx; vy = 0.8 * (dy / dt) + 0.2 * vy;
+  const dt = Math.max(1, e.timeStamp - lt);
+  const dx = e.clientX - lx, dy = e.clientY - ly;
+  tx += dx; ty += dy;
+  vx = 0.8 * (dx / dt) + 0.2 * vx;
+  vy = 0.8 * (dy / dt) + 0.2 * vy;
   lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
 });
+
 function endDrag(e) {
   ptrs.delete(e.pointerId);
   if (pinch) {
     if (ptrs.size >= 2) return;
     pinch = null; vx = vy = 0;
-    if (ptrs.size === 1) {            // un dito resta: riprendo il trascinamento da lì
+    if (ptrs.size === 1) {
       const [id, p] = [...ptrs][0];
-      pid = id; down = true; dragging = true; lx = p.x; ly = p.y; lt = e.timeStamp; return;
+      pid = id; down = true; dragging = true; lx = p.x; ly = p.y; lt = e.timeStamp;
+      return;
     }
     down = false; dragging = false;
     main.classList.remove("grabbing"); kick();
@@ -360,65 +1035,68 @@ function endDrag(e) {
 }
 main.addEventListener("pointerup", endDrag);
 main.addEventListener("pointercancel", endDrag);
-// Dopo un trascinamento il click sul link viene bloccato; un tap semplice funziona come prima
 main.addEventListener("click", e => { if (justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
 main.addEventListener("dragstart", e => e.preventDefault());
 
-// Trackpad / rotella (ctrl + rotella o pinch da trackpad = zoom)
+// Rotella / trackpad (ctrl+rotella o pinch = zoom; rotella normale = pan)
 main.addEventListener("wheel", e => {
-  if (single) return;                // nella vista genere scorre normalmente
+  if (single) return;
   e.preventDefault();
+  anim = null;
   const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
   let dx = e.deltaX * k, dy = e.deltaY * k;
-  if (e.ctrlKey) { setZoom(z * Math.exp(-dy * 0.01), e.clientX, e.clientY); vx = vy = 0; kick(); return; }
+  if (e.ctrlKey) {
+    setZoomAt(z * Math.exp(-dy * 0.01), e.clientX, e.clientY);
+    vx = vy = 0;
+    kick();
+    return;
+  }
   if (e.shiftKey && !dx) { dx = dy; dy = 0; }
-  cam.x -= dx / z; cam.y -= dy / z; vx = vy = 0; kick();
+  tx -= dx; ty -= dy; vx = vy = 0;
+  kick();
 }, { passive: false });
 
 let rzPending = false;
 window.addEventListener("resize", () => {
-  if (rzPending) return; rzPending = true;
-  requestAnimationFrame(() => { rzPending = false; layout(false); render(); });
+  if (rzPending || single) return;
+  rzPending = true;
+  requestAnimationFrame(() => {
+    rzPending = false;
+    if (currentGenreId === "all") flyTo(fitAllTransform(), true);
+    else applyCamera();
+  });
 });
 
-// Hover: leggero ingrandimento + effetto magnetico (solo mouse)
-const canHover = window.matchMedia("(hover:hover) and (pointer:fine)").matches &&
-  !window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-function addMagnet(it) {
-  const card = it.el.querySelector(".card");
-  it.el.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse" || dragging || down) return;
-    const r = it.el.getBoundingClientRect();
-    const dx = (e.clientX - (r.left + r.width / 2)) * 0.12, dy = (e.clientY - (r.top + r.width / 2)) * 0.12;
-    card.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(1.06)";
-  });
-  it.el.addEventListener("pointerleave", () => { card.style.transform = ""; });
-}
+/* =====================================================================
+   NAVIGAZIONE, MENU #drawer E VISTA GRIGLIA SECONDARIA
+   ===================================================================== */
+nav.innerHTML =
+  '<button class="burger" type="button" aria-label="Apri menu generi" aria-expanded="false" aria-controls="drawer">' +
+    '<span></span><span></span><span></span>' +
+  '</button>' +
+  '<span class="current">Atlante</span>' +
+  '<div class="nav-actions">' +
+    '<span class="zoom-pill" id="zoom-readout">Macro</span>' +
+    '<button type="button" class="nav-btn" id="btn-fit">Atlante</button>' +
+    '<button type="button" class="nav-btn" id="btn-grid" aria-pressed="false">Griglia</button>' +
+  '</div>';
 
-function selectGenre(id) {
-  list.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.id === id));
-  const act = list.querySelector('button[data-id="' + id + '"]');
-  if (act) currentEl.textContent = act.firstChild.textContent;
-  single = id !== "all";
-  main.classList.toggle("single", single);
-  document.body.classList.toggle("single-view", single);
-  if (act && single) {
-    gtitle.textContent = act.firstChild.textContent;
-    const c = document.createElement("span"); c.textContent = act.lastChild.textContent + " album"; gtitle.append(c);
-  }
-  items.forEach(it => { it.el.hidden = single && it.genre !== id; });
-  main.scrollTop = 0;
-  cam.x = 0; cam.y = 70 / z; vx = vy = 0;
-  layout(true);
-  try { history.replaceState(null, "", id === "all" ? location.pathname : "#" + id); } catch (e) {}
-}
+const burger = nav.querySelector(".burger");
+const currentEl = nav.querySelector(".current");
+const zoomReadout = document.getElementById("zoom-readout");
+const btnFit = document.getElementById("btn-fit");
+const btnGrid = document.getElementById("btn-grid");
 
-// Menu laterale a scomparsa
-nav.innerHTML = '<button class="burger" aria-label="Apri menu generi" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><span class="current">Tutti i generi</span>';
-const burger = nav.querySelector(".burger"), currentEl = nav.querySelector(".current");
 const drawer = document.createElement("aside");
-drawer.id = "drawer"; drawer.setAttribute("aria-label", "Generi");
-drawer.innerHTML = '<div class="drawer-head"><span>Generi</span><button type="button" aria-label="Chiudi menu">×</button></div><ul></ul>';
+drawer.id = "drawer";
+drawer.setAttribute("aria-label", "Generi");
+drawer.innerHTML =
+  '<div class="drawer-head"><span>Settori e Generi</span><button type="button" aria-label="Chiudi menu">×</button></div>' +
+  '<div class="drawer-tools">' +
+    '<button type="button" id="drawer-all">Vista Atlante</button>' +
+    '<button type="button" id="drawer-grid">Vista Griglia</button>' +
+  '</div>' +
+  '<ul></ul>';
 const scrim = document.createElement("div");
 scrim.className = "scrim";
 document.body.append(drawer, scrim);
@@ -426,7 +1104,7 @@ const list = drawer.querySelector("ul");
 
 function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
-  burger.setAttribute("aria-expanded", open);
+  burger.setAttribute("aria-expanded", String(open));
   drawer.inert = !open;
 }
 setMenu(false);
@@ -435,45 +1113,122 @@ scrim.onclick = () => setMenu(false);
 drawer.querySelector(".drawer-head button").onclick = () => setMenu(false);
 document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 
-function addItem(id, label, count) {
+function setActiveButton(id) {
+  list.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+}
+
+function setGridMode(on) {
+  single = on;
+  main.classList.toggle("single", single);
+  document.body.classList.toggle("single-view", single);
+  btnGrid.setAttribute("aria-pressed", String(single));
+  btnGrid.textContent = single ? "Mappa" : "Griglia";
+
+  if (single) {
+    anim = null;
+    items.forEach(it => { it.el.hidden = currentGenreId !== "all" && it.genre !== currentGenreId; });
+    const sec = sectorMap.get(currentGenreId);
+    gtitle.textContent = sec ? sec.name : "Tutti gli album";
+    const countSpan = document.createElement("span");
+    const visibleCount = items.filter(it => !it.el.hidden).length;
+    countSpan.textContent = visibleCount + " album";
+    gtitle.append(countSpan);
+    main.scrollTop = 0;
+  } else {
+    items.forEach(it => { it.el.hidden = false; });
+    const sec = sectorMap.get(currentGenreId);
+    if (sec) flyTo(sectorTransform(sec), true);
+    else flyTo(fitAllTransform(), true);
+  }
+}
+
+function selectGenre(id, instant) {
+  currentGenreId = id;
+  setActiveButton(id);
+
+  const sec = sectorMap.get(id);
+  currentEl.textContent = sec ? sec.sectorName : "Atlante · Tutti i generi";
+
+  if (single) {
+    setGridMode(true);
+  } else {
+    items.forEach(it => { it.el.hidden = false; });
+    if (sec) flyTo(sectorTransform(sec), instant);
+    else flyTo(fitAllTransform(), instant);
+  }
+
+  try { history.replaceState(null, "", id === "all" ? location.pathname : "#" + id); } catch (e) {}
+}
+
+btnFit.onclick = () => { if (single) setGridMode(false); selectGenre("all", false); };
+btnGrid.onclick = () => setGridMode(!single);
+drawer.querySelector("#drawer-all").onclick = () => { if (single) setGridMode(false); selectGenre("all", false); setMenu(false); };
+drawer.querySelector("#drawer-grid").onclick = () => { setGridMode(!single); setMenu(false); };
+
+function addDrawerItem(id, label, count, color) {
   const li = document.createElement("li");
   const b = document.createElement("button");
   b.type = "button"; b.dataset.id = id;
-  b.innerHTML = "<span></span><small></small>";
-  b.firstChild.textContent = label;
-  b.lastChild.textContent = count;
-  b.onclick = () => { selectGenre(id); setMenu(false); };
-  li.append(b); list.append(li);
+  b.innerHTML = '<span class="genre-wrap"><span class="swatch"></span><span class="label"></span></span><small></small>';
+  b.querySelector(".swatch").style.background = color || "var(--accent)";
+  b.querySelector(".label").textContent = label;
+  b.querySelector("small").textContent = count;
+  b.onclick = () => { selectGenre(id, false); setMenu(false); };
+  li.append(b);
+  list.append(li);
 }
-addItem("all", "Tutti i generi", "");
+
+function buildLegend() {
+  const mainIds = ["g-jazz", "g-hip-hop", "g-rock", "g-pop"];
+  legendEl.innerHTML = "";
+  mainIds.forEach(id => {
+    const sec = sectorMap.get(id);
+    if (!sec) return;
+    const item = document.createElement("span");
+    item.className = "leg-item";
+    item.innerHTML = '<span class="dot"></span><span></span>';
+    item.firstChild.style.background = sec.color;
+    item.lastChild.textContent = sec.name + " · " + sec.biome;
+    legendEl.append(item);
+  });
+}
+
+/* =====================================================================
+   AVVIO: carica data/albums.txt, genera settori, SVG e album
+   ===================================================================== */
+addDrawerItem("all", "Atlante / Tutti i generi", "", "#7ec8ff");
 
 fetch("data/albums.txt", { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error("albums.txt: HTTP " + r.status); return r.text(); })
   .then(parseAlbums)
   .then(GENRES => {
+    const valid = GENRES.filter(g => g.albums && g.albums.length);
 
-GENRES.filter(g => g.albums && g.albums.length).forEach(g => {
-  const id = slug(g.name);
+    valid.forEach((g, idx) => {
+      const id = slug(g.name);
+      const sec = getSectorConfig(id, g.name, idx);
+      sectors.push(sec);
+      sectorMap.set(id, sec);
+      addDrawerItem(id, g.name, g.albums.length, sec.color);
 
-  // Voce nel menu laterale
-  addItem(id, g.name, g.albums.length);
+      g.albums.forEach(item => {
+        const o = typeof item === "string" ? { url: item } : item;
+        const el = makeCard();
+        const it = { el, genre: id, bx: 0, by: 0, sz: 0 };
+        items.push(it);
+        albumsLayer.append(el);
+        const apply = a => fill(el, { ...a, title: o.title || a.title, artist: o.artist || a.artist }, sec.code + " · " + sec.sectorName);
+        resolve(o.url.trim(), apply).then(apply).catch(e => fail(el, o.url, e));
+      });
+    });
 
-  g.albums.forEach(item => {
-    const o = typeof item === "string" ? { url: item } : item;
-    const el = makeCard();
-    const it = { el, genre: id, bx: 0, by: 0, sz: 0 };
-    items.push(it);
-    if (canHover) addMagnet(it);
-    main.append(el);
-    const apply = a => fill(el, { ...a, title: o.title || a.title, artist: o.artist || a.artist });
-    resolve(o.url.trim(), apply).then(apply).catch(e => fail(el, o.url, e));
-  });
-});
+    buildAtlasSVG();
+    buildLegend();
+    positionAlbums();
 
-// Stato iniziale: se l'URL contiene #genere lo apro, altrimenti mostro tutti
-const h = location.hash.slice(1);
-selectGenre(h && list.querySelector('button[data-id="' + CSS.escape(h) + '"]') ? h : "all");
-
+    const h = location.hash.slice(1);
+    if (h && sectorMap.has(h)) selectGenre(h, true);
+    else selectGenre("all", true);
   })
   .catch(err => {
     console.error(err);
