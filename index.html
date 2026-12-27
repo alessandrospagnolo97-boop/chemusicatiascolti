@@ -6,7 +6,7 @@
 <title>Atlante dei miei album</title>
 <style>
   :root {
-    --bg: #d9e4c5;
+    --bg: #d9c5a7;
     --bg-panel: rgba(252, 246, 234, 0.9);
     --fg: #3a2f26;
     --muted: #6c5d4e;
@@ -27,7 +27,7 @@
   header {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none;
     padding: 36px 5vw max(14px, env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, rgba(217, 228, 197, 0.88) 72%);
+    background: linear-gradient(transparent, rgba(217, 197, 167, 0.88) 72%);
     display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
   header h1 { margin: 0 0 4px; font-size: clamp(18px, 3.6vw, 26px); letter-spacing: -0.02em; }
@@ -56,7 +56,7 @@
     position: fixed; top: 0; left: 0; right: 0; z-index: 6;
     display: flex; align-items: center; gap: 10px;
     padding: max(10px, env(safe-area-inset-top)) 5vw 10px;
-    background: linear-gradient(rgba(217, 228, 197, 0.92), rgba(217, 228, 197, 0.45) 75%, transparent);
+    background: linear-gradient(rgba(217, 197, 167, 0.92), rgba(217, 197, 167, 0.42) 75%, transparent);
     pointer-events: none;
   }
   nav > * { pointer-events: auto; }
@@ -606,7 +606,8 @@ let single = false;                 // false = Atlante, true = vista griglia sec
 let currentGenreId = "all";
 let anim = null;                    // fly-to in corso
 
-const clampZ = v => Math.min(Z_MAX, Math.max(Z_MIN, v));
+const minCoverZ = () => Math.max(Z_MIN, window.innerWidth / WORLD_W, window.innerHeight / WORLD_H);
+const clampZ = v => Math.min(Z_MAX, Math.max(minCoverZ(), v));
 
 function updateSemanticZoom() {
   const mode = z < Z_MACRO_MAX ? "zoom-macro" : z < Z_CLOSE_MIN ? "zoom-mid" : "zoom-close";
@@ -732,12 +733,12 @@ function buildAtlasSVG() {
   svg.innerHTML = "";
   const defs = elSVG("defs");
 
-  // Sfondo terreno pastello caldo (niente blu freddo, niente bordi della mappa)
-  const bgGrad = elSVG("radialGradient", { id: "space-grad", cx: "50%", cy: "48%", r: "68%" });
+  // Sfondo terra calda / sabbia / ocra (niente bordi visibili)
+  const bgGrad = elSVG("radialGradient", { id: "space-grad", cx: "50%", cy: "48%", r: "70%" });
   bgGrad.append(
-    elSVG("stop", { offset: "0%", "stop-color": "#e8ebd2" }),
-    elSVG("stop", { offset: "60%", "stop-color": "#d9e4c5" }),
-    elSVG("stop", { offset: "100%", "stop-color": "#c9d7b5" })
+    elSVG("stop", { offset: "0%", "stop-color": "#eadcc4" }),
+    elSVG("stop", { offset: "58%", "stop-color": "#d9c5a7" }),
+    elSVG("stop", { offset: "100%", "stop-color": "#c9b18e" })
   );
   defs.append(bgGrad);
   svg.append(defs);
@@ -748,13 +749,13 @@ function buildAtlasSVG() {
   // Macchie macro-climatiche che raggruppano i generi affini con coerenza geografica
   const macroLayer = elSVG("g");
   // Ovest: Catena Montuosa / Rocciosa (Rock, Metal, Rock Alt, Post Rock, Punk)
-  macroLayer.append(elSVG("ellipse", { cx: 640, cy: 820, rx: 690, ry: 590, fill: "#d9c9b8", opacity: "0.72" }));
+  macroLayer.append(elSVG("ellipse", { cx: 640, cy: 820, rx: 690, ry: 590, fill: "#cfb49a", opacity: "0.75" }));
   // Nord-Est: Tundra e Ghiacciai (Hip-hop, R&B)
-  macroLayer.append(elSVG("ellipse", { cx: 2560, cy: 650, rx: 660, ry: 520, fill: "#d8eaf2", opacity: "0.8" }));
+  macroLayer.append(elSVG("ellipse", { cx: 2560, cy: 650, rx: 660, ry: 520, fill: "#dbe6eb", opacity: "0.82" }));
   // Centro-Sud: Valle dei Laghi e Boschi (Jazz, Neo Soul, Soul, Indie Folk, Album live)
-  macroLayer.append(elSVG("ellipse", { cx: 1580, cy: 1640, rx: 820, ry: 560, fill: "#c7dfc2", opacity: "0.7" }));
+  macroLayer.append(elSVG("ellipse", { cx: 1580, cy: 1640, rx: 820, ry: 560, fill: "#d5cfa8", opacity: "0.68" }));
   // Centro-Est: Colline Soleggiate (Pop, Pop Alternative)
-  macroLayer.append(elSVG("ellipse", { cx: 2420, cy: 1480, rx: 560, ry: 440, fill: "#e3e8c0", opacity: "0.62" }));
+  macroLayer.append(elSVG("ellipse", { cx: 2420, cy: 1480, rx: 560, ry: 440, fill: "#e4d4ad", opacity: "0.66" }));
   svg.append(macroLayer);
 
   // Etichette delle grandi macro-regioni (visibili in vista d'alto)
@@ -765,7 +766,7 @@ function buildAtlasSVG() {
   [
     { x: 640, y: 230, t: "CATENA MONTUOSA", c: "#6b4e3d" },
     { x: 2560, y: 210, t: "TERRE DEL GHIACCIO", c: "#436c82" },
-    { x: 1580, y: 2090, t: "VALLE DEI LAGHI", c: "#3f634a" }
+    { x: 1580, y: 2090, t: "VALLE DEI LAGHI", c: "#5d563c" }
   ].forEach(m => {
     const el = elSVG("text", { x: m.x, y: m.y, fill: m.c, "font-size": 42 });
     el.textContent = m.t;
@@ -773,10 +774,10 @@ function buildAtlasSVG() {
   });
   svg.append(macroLabels);
 
-  // Macchie morbide di prato / collina pastello su tutto lo sfondo
+  // Macchie morbide di terra / ocra / sabbia su tutto lo sfondo
   const hillRng = mulberry32(421977);
   const hillsLayer = elSVG("g");
-  const hillColors = ["#d1deb8", "#e2e6c8", "#cad8b2", "#e8e3cc"];
+  const hillColors = ["#d2ba98", "#e6d5b8", "#c8af8a", "#e1cca9"];
   for (let i = 0; i < 22; i++) {
     const hx = hillRng() * WORLD_W;
     const hy = hillRng() * WORLD_H;
