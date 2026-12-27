@@ -6,13 +6,13 @@
 <title>Atlante dei miei album</title>
 <style>
   :root {
-    --bg: #050811;
-    --bg-panel: rgba(8, 13, 26, 0.9);
-    --fg: #eef2f7;
-    --muted: #8b9bb4;
-    --line: rgba(120, 152, 198, 0.28);
-    --accent: #7ec8ff;
-    color-scheme: dark;
+    --bg: #d9e4c5;
+    --bg-panel: rgba(252, 246, 234, 0.9);
+    --fg: #3a2f26;
+    --muted: #6c5d4e;
+    --line: rgba(94, 76, 58, 0.25);
+    --accent: #c96f4b;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -27,7 +27,7 @@
   header {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none;
     padding: 36px 5vw max(14px, env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, rgba(5, 8, 17, 0.9) 70%);
+    background: linear-gradient(transparent, rgba(217, 228, 197, 0.88) 72%);
     display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
   header h1 { margin: 0 0 4px; font-size: clamp(18px, 3.6vw, 26px); letter-spacing: -0.02em; }
@@ -41,8 +41,8 @@
   /* Legenda compatta visibile soprattutto in vista Macro */
   .atlas-legend {
     display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
-    padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px;
-    background: rgba(6, 10, 22, 0.78); backdrop-filter: blur(8px);
+    padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: rgba(252, 246, 234, 0.84); backdrop-filter: blur(8px);
     font: 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   }
@@ -56,7 +56,7 @@
     position: fixed; top: 0; left: 0; right: 0; z-index: 6;
     display: flex; align-items: center; gap: 10px;
     padding: max(10px, env(safe-area-inset-top)) 5vw 10px;
-    background: linear-gradient(rgba(5, 8, 17, 0.94), rgba(5, 8, 17, 0.65) 75%, transparent);
+    background: linear-gradient(rgba(217, 228, 197, 0.92), rgba(217, 228, 197, 0.45) 75%, transparent);
     pointer-events: none;
   }
   nav > * { pointer-events: auto; }
@@ -102,7 +102,7 @@
   #drawer {
     position: fixed; top: 0; left: 0; bottom: 0; width: min(84vw, 310px); z-index: 10;
     display: flex; flex-direction: column;
-    background: #070c18; border-right: 1px solid var(--line);
+    background: #f6efe0; border-right: 1.5px solid var(--line);
     transform: translateX(-100%); visibility: hidden;
     transition: transform 0.25s ease, visibility 0s 0.25s;
   }
@@ -175,22 +175,22 @@
   .card { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s ease; }
   .album a { color: inherit; text-decoration: none; display: block; -webkit-user-drag: none; }
   .cover {
-    width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 3px;
-    background: #141c2e; border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 8px;
+    background: #e9dfc8; border: 2px solid #fff8ea;
+    box-shadow: 0 6px 16px rgba(58, 47, 38, 0.22);
     -webkit-user-drag: none; pointer-events: none;
   }
   .title, .artist {
     margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 1px 0 rgba(255, 250, 238, 0.85);
   }
-  .title { margin-top: 7px; font-weight: 600; color: #f3f6fb; }
+  .title { margin-top: 7px; font-weight: 700; color: #3a2f26; }
   .artist { color: var(--muted); font-size: 10px; }
   .album-meta {
     display: none; margin-top: 2px;
     font: 9px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    letter-spacing: 0.08em; text-transform: uppercase; color: #6e86ab;
+    letter-spacing: 0.08em; text-transform: uppercase; color: #7a6652;
   }
 
   /* ============================================================
@@ -717,84 +717,121 @@ function buildAtlasSVG() {
   svg.innerHTML = "";
   const defs = elSVG("defs");
 
-  // Sfondo blu-nero siderale profondo
-  const bgGrad = elSVG("radialGradient", { id: "space-grad", cx: "50%", cy: "50%", r: "65%" });
+  // Sfondo terreno pastello caldo (niente blu freddo, niente bordi della mappa)
+  const bgGrad = elSVG("radialGradient", { id: "space-grad", cx: "50%", cy: "48%", r: "68%" });
   bgGrad.append(
-    elSVG("stop", { offset: "0%", "stop-color": "#0c1528" }),
-    elSVG("stop", { offset: "58%", "stop-color": "#070c18" }),
-    elSVG("stop", { offset: "100%", "stop-color": "#04060d" })
+    elSVG("stop", { offset: "0%", "stop-color": "#e8ebd2" }),
+    elSVG("stop", { offset: "60%", "stop-color": "#d9e4c5" }),
+    elSVG("stop", { offset: "100%", "stop-color": "#c9d7b5" })
   );
   defs.append(bgGrad);
-
-  // Glow leggero per le rotte iperspaziali
-  const glow = elSVG("filter", { id: "route-glow", x: "-20%", y: "-20%", width: "140%", height: "140%" });
-  glow.append(
-    elSVG("feGaussianBlur", { stdDeviation: "3.5", result: "blur" }),
-    elSVG("feMerge")
-  );
-  glow.lastChild.append(
-    elSVG("feMergeNode", { in: "blur" }),
-    elSVG("feMergeNode", { in: "SourceGraphic" })
-  );
-  defs.append(glow);
   svg.append(defs);
 
-  // Base
+  // Base terreno
   svg.append(elSVG("rect", { x: 0, y: 0, width: WORLD_W, height: WORLD_H, fill: "url(#space-grad)" }));
 
-  // Campo stellare deterministico
-  const starRng = mulberry32(421977);
-  const stars = elSVG("g", { opacity: "0.7" });
-  for (let i = 0; i < 260; i++) {
-    const cx = Math.round(starRng() * WORLD_W);
-    const cy = Math.round(starRng() * WORLD_H);
-    const r = (starRng() * 1.3 + 0.4).toFixed(2);
-    const op = (starRng() * 0.55 + 0.15).toFixed(2);
-    stars.append(elSVG("circle", { cx, cy, r, fill: "#dbe8ff", opacity: op }));
+  // Macchie morbide di prato / collina pastello su tutto lo sfondo
+  const hillRng = mulberry32(421977);
+  const hillsLayer = elSVG("g");
+  const hillColors = ["#d1deb8", "#e2e6c8", "#cad8b2", "#e8e3cc"];
+  for (let i = 0; i < 22; i++) {
+    const hx = hillRng() * WORLD_W;
+    const hy = hillRng() * WORLD_H;
+    const rx = 200 + hillRng() * 280;
+    const ry = 130 + hillRng() * 190;
+    hillsLayer.append(elSVG("ellipse", {
+      cx: hx.toFixed(0), cy: hy.toFixed(0), rx: rx.toFixed(0), ry: ry.toFixed(0),
+      fill: hillColors[i % hillColors.length], opacity: "0.55"
+    }));
   }
-  svg.append(stars);
+  svg.append(hillsLayer);
 
-  // Reticolo cartografico (16 colonne A-P, 11 righe 01-11)
-  const grid = elSVG("g", { stroke: "rgba(120,152,198,0.12)", "stroke-width": 1 });
-  const cols = 16, rows = 11;
-  const cw = WORLD_W / cols, ch = WORLD_H / rows;
-  const coords = elSVG("g", {
-    fill: "rgba(139,155,180,0.58)",
-    "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
-    "font-size": 15,
-    "letter-spacing": "0.14em"
+  // Laghi pastello con riva chiara e ondine
+  const lakesLayer = elSVG("g");
+  [
+    { x: 1490, y: 1210, rx: 145, ry: 92 },
+    { x: 2210, y: 1090, rx: 112, ry: 70 },
+    { x: 930, y: 780, rx: 95, ry: 60 },
+    { x: 1620, y: 1890, rx: 125, ry: 74 }
+  ].forEach(lk => {
+    lakesLayer.append(elSVG("ellipse", {
+      cx: lk.x, cy: lk.y, rx: lk.rx + 12, ry: lk.ry + 9,
+      fill: "#efe5cb", stroke: "#b7a587", "stroke-width": 2, opacity: "0.85"
+    }));
+    lakesLayer.append(elSVG("ellipse", {
+      cx: lk.x, cy: lk.y, rx: lk.rx, ry: lk.ry,
+      fill: "#a9d4e6", stroke: "#75a8be", "stroke-width": 2.2
+    }));
+    lakesLayer.append(elSVG("path", {
+      d: `M ${lk.x - lk.rx * 0.45} ${lk.y - 12} q 18 -8 36 0 t 36 0`,
+      fill: "none", stroke: "#dcf1f9", "stroke-width": 3, "stroke-linecap": "round"
+    }));
+    lakesLayer.append(elSVG("path", {
+      d: `M ${lk.x - lk.rx * 0.2} ${lk.y + 16} q 14 -6 28 0 t 28 0`,
+      fill: "none", stroke: "#dcf1f9", "stroke-width": 2.5, "stroke-linecap": "round"
+    }));
   });
-  for (let c = 0; c <= cols; c++) {
-    const x = c * cw;
-    grid.append(elSVG("line", { x1: x, y1: 0, x2: x, y2: WORLD_H }));
-    if (c < cols) {
-      const label = String.fromCharCode(65 + c);
-      const tTop = elSVG("text", { x: x + cw / 2, y: 34, "text-anchor": "middle" });
-      tTop.textContent = label;
-      const tBot = elSVG("text", { x: x + cw / 2, y: WORLD_H - 18, "text-anchor": "middle" });
-      tBot.textContent = label;
-      coords.append(tTop, tBot);
-    }
-  }
-  for (let r = 0; r <= rows; r++) {
-    const y = r * ch;
-    grid.append(elSVG("line", { x1: 0, y1: y, x2: WORLD_W, y2: y }));
-    if (r < rows) {
-      const label = String(r + 1).padStart(2, "0");
-      const tL = elSVG("text", { x: 22, y: y + ch / 2 + 5 });
-      tL.textContent = label;
-      const tR = elSVG("text", { x: WORLD_W - 22, y: y + ch / 2 + 5, "text-anchor": "end" });
-      tR.textContent = label;
-      coords.append(tL, tR);
-    }
-  }
-  svg.append(grid, coords);
+  svg.append(lakesLayer);
 
-  // Cornice tecnica dell'atlante
-  const frame = elSVG("g", { fill: "none", stroke: "rgba(126,200,255,0.28)", "stroke-width": 2 });
-  frame.append(elSVG("rect", { x: 54, y: 54, width: WORLD_W - 108, height: WORLD_H - 108, rx: 4 }));
-  frame.append(elSVG("rect", { x: 64, y: 64, width: WORLD_W - 128, height: WORLD_H - 128, stroke: "rgba(126,200,255,0.12)", "stroke-width": 1 }));
-  svg.append(frame);
+  // Fiumi serpeggianti pastello che attraversano il terreno
+  const riversLayer = elSVG("g", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" });
+  [
+    "M -60 760 C 320 690, 560 920, 930 780 C 1220 670, 1280 1050, 1490 1210 C 1760 1410, 1890 1120, 2210 1090 C 2540 1060, 2820 1280, 3260 1210",
+    "M 1640 -40 C 1690 280, 1420 560, 1520 860 C 1590 1060, 1460 1140, 1490 1210",
+    "M 1490 1210 C 1540 1440, 1410 1650, 1620 1890 C 1740 2020, 1690 2140, 1730 2260"
+  ].forEach(d => {
+    riversLayer.append(elSVG("path", { d, stroke: "#e9dec3", "stroke-width": 44, opacity: "0.7" }));
+    riversLayer.append(elSVG("path", { d, stroke: "#9ecde0", "stroke-width": 28 }));
+    riversLayer.append(elSVG("path", { d, stroke: "#d7eff8", "stroke-width": 4, "stroke-dasharray": "18 26", opacity: "0.8" }));
+  });
+  svg.append(riversLayer);
+
+  // Catene montuose e alberelli sparsi sul terreno (stile cartonato/disegnato)
+  const sceneryLayer = elSVG("g");
+  function drawCartoonMountain(x, y, s) {
+    sceneryLayer.append(elSVG("path", {
+      d: `M ${x - s} ${y} Q ${x - s * 0.25} ${y - s * 0.85} ${x} ${y - s * 1.05} Q ${x + s * 0.25} ${y - s * 0.85} ${x + s} ${y} Z`,
+      fill: "#b8a898", stroke: "#6c5a4a", "stroke-width": 2.4, "stroke-linejoin": "round"
+    }));
+    sceneryLayer.append(elSVG("path", {
+      d: `M ${x} ${y - s * 1.05} Q ${x + s * 0.25} ${y - s * 0.85} ${x + s} ${y} L ${x + s * 0.1} ${y} Z`,
+      fill: "#9c8d7d", opacity: "0.45"
+    }));
+    sceneryLayer.append(elSVG("path", {
+      d: `M ${x} ${y - s * 1.05} L ${x - s * 0.34} ${y - s * 0.62} L ${x - s * 0.1} ${y - s * 0.68} L ${x + s * 0.08} ${y - s * 0.58} L ${x + s * 0.34} ${y - s * 0.62} Z`,
+      fill: "#f7f3ea", stroke: "#6c5a4a", "stroke-width": 1.8, "stroke-linejoin": "round"
+    }));
+  }
+  function drawCartoonTree(x, y, s) {
+    sceneryLayer.append(elSVG("rect", {
+      x: x - s * 0.12, y: y - s * 0.25, width: s * 0.24, height: s * 0.32,
+      fill: "#8f6b4e", rx: 2
+    }));
+    sceneryLayer.append(elSVG("circle", {
+      cx: x, cy: y - s * 0.52, r: s * 0.46,
+      fill: "#8db87e", stroke: "#58754e", "stroke-width": 2
+    }));
+    sceneryLayer.append(elSVG("circle", {
+      cx: x - s * 0.14, cy: y - s * 0.64, r: s * 0.16,
+      fill: "#a9cf99", opacity: "0.8"
+    }));
+  }
+  [
+    [220, 310, 68], [310, 340, 52], [1480, 260, 74], [1575, 290, 54],
+    [2890, 310, 66], [2970, 355, 48], [2860, 1460, 72], [2960, 1500, 54],
+    [180, 1140, 62], [260, 1170, 48], [1660, 1520, 64], [1740, 1550, 46]
+  ].forEach(([x, y, s]) => drawCartoonMountain(x, y, s));
+
+  const treeRng = mulberry32(99123);
+  for (let i = 0; i < 65; i++) {
+    const tx = 80 + treeRng() * (WORLD_W - 160);
+    const ty = 80 + treeRng() * (WORLD_H - 160);
+    // Evita di coprire troppo i centri dei settori
+    const nearSector = sectors.some(sec => Math.hypot(tx - sec.cx, ty - sec.cy) < sec.radius + 35);
+    if (nearSector) continue;
+    drawCartoonTree(tx, ty, 18 + treeRng() * 14);
+  }
+  svg.append(sceneryLayer);
 
   // Helper per disegnare i biomi in stile mappa illustrata (bassa saturazione)
   function drawOrganicBlob(parent, cx, cy, rx, ry, seed, fill, stroke, strokeW, dash) {
@@ -994,19 +1031,20 @@ function buildAtlasSVG() {
     // Etichetta cartografica del settore (visibile in Macro, attenuata in Close)
     const title = elSVG("text", {
       x: sec.cx, y: sec.cy - sec.radius - 28,
-      "text-anchor": "middle", fill: "#eef2f7",
+      "text-anchor": "middle", fill: "#3a2f26",
+      stroke: "rgba(252,246,234,0.85)", "stroke-width": 5, "paint-order": "stroke",
       class: "sector-label-macro",
       "font-family": '"Helvetica Neue",Helvetica,Arial,sans-serif',
-      "font-size": 28, "font-weight": 700, "letter-spacing": "0.12em"
+      "font-size": 28, "font-weight": 800, "letter-spacing": "0.08em"
     });
     title.textContent = sec.sectorName.toUpperCase();
 
     const sub = elSVG("text", {
       x: sec.cx, y: sec.cy - sec.radius - 4,
-      "text-anchor": "middle", fill: sec.color,
+      "text-anchor": "middle", fill: "#5f4f40",
       class: "sector-sub",
       "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
-      "font-size": 14, "letter-spacing": "0.14em"
+      "font-size": 14, "font-weight": 600, "letter-spacing": "0.1em"
     });
     sub.textContent = sec.code + " · " + sec.name.toUpperCase() + " (" + sec.biome.toUpperCase() + ")";
 
@@ -1014,8 +1052,8 @@ function buildAtlasSVG() {
   });
   svg.append(biomeLayer);
 
-  // Rotte iperspaziali principali
-  const routes = elSVG("g", { filter: "url(#route-glow)" });
+  // Sentieri tratteggiati tra settori principali
+  const routes = elSVG("g");
   HYPERSPACE_ROUTES.forEach(rt => {
     const a = sectorMap.get(rt.from);
     const b = sectorMap.get(rt.to);
@@ -1028,29 +1066,29 @@ function buildAtlasSVG() {
     const d = "M " + a.cx + " " + a.cy + " Q " + qx + " " + qy + " " + b.cx + " " + b.cy;
 
     routes.append(elSVG("path", {
-      d, fill: "none", stroke: "rgba(126,200,255,0.62)",
-      "stroke-width": 2.6, "stroke-dasharray": "12 10", "stroke-linecap": "round"
+      d, fill: "none", stroke: "rgba(96, 76, 56, 0.55)",
+      "stroke-width": 3, "stroke-dasharray": "10 10", "stroke-linecap": "round"
     }));
     const rLabel = elSVG("text", {
       x: qx, y: qy - 12, "text-anchor": "middle",
-      fill: "rgba(165,212,255,0.68)",
+      fill: "#5a4a3a", stroke: "rgba(246,239,224,0.85)", "stroke-width": 4, "paint-order": "stroke",
       "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
-      "font-size": 12, "letter-spacing": "0.16em"
+      "font-size": 12, "font-weight": 600, "letter-spacing": "0.12em"
     });
     rLabel.textContent = rt.label;
     routes.append(rLabel);
   });
   svg.append(routes, labelLayer);
 
-  // Rosa dei venti / Bussola in basso a destra del frame
-  const compass = elSVG("g", { transform: "translate(3020, 2020)", opacity: "0.55" });
+  // Rosa dei venti / Bussola disegnata in basso a destra
+  const compass = elSVG("g", { transform: "translate(3020, 2020)", opacity: "0.7" });
   compass.append(
-    elSVG("circle", { cx: 0, cy: 0, r: 46, fill: "none", stroke: "#7ec8ff", "stroke-width": 1.2 }),
-    elSVG("line", { x1: 0, y1: -56, x2: 0, y2: 56, stroke: "#7ec8ff", "stroke-width": 1 }),
-    elSVG("line", { x1: -56, y1: 0, x2: 56, y2: 0, stroke: "#7ec8ff", "stroke-width": 1 }),
-    elSVG("polygon", { points: "0,-42 7,0 0,8 -7,0", fill: "#7ec8ff" })
+    elSVG("circle", { cx: 0, cy: 0, r: 44, fill: "rgba(252,246,234,0.7)", stroke: "#6c5a4a", "stroke-width": 2 }),
+    elSVG("line", { x1: 0, y1: -54, x2: 0, y2: 54, stroke: "#6c5a4a", "stroke-width": 1.6 }),
+    elSVG("line", { x1: -54, y1: 0, x2: 54, y2: 0, stroke: "#6c5a4a", "stroke-width": 1.6 }),
+    elSVG("polygon", { points: "0,-40 7,0 0,8 -7,0", fill: "#c96f4b", stroke: "#6c5a4a", "stroke-width": 1.2 })
   );
-  const nTxt = elSVG("text", { x: 0, y: -64, "text-anchor": "middle", fill: "#7ec8ff", "font-family": "ui-monospace,monospace", "font-size": 13, "letter-spacing": "0.1em" });
+  const nTxt = elSVG("text", { x: 0, y: -62, "text-anchor": "middle", fill: "#5a4a3a", "font-family": "ui-monospace,monospace", "font-size": 14, "font-weight": 700, "letter-spacing": "0.1em" });
   nTxt.textContent = "N";
   compass.append(nTxt);
   svg.append(compass);
