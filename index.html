@@ -441,111 +441,121 @@ const WORLD_W = 3200;
 const WORLD_H = 2200;
 
 // Soglie di zoom semantico
-const Z_MACRO_MAX = 0.72;   // sotto: vista d'alto (nomi settori, copertine pulite)
+const Z_MACRO_MAX = 0.68;   // sotto: vista d'alto (nomi settori, copertine pulite)
 const Z_CLOSE_MIN = 1.15;   // sopra: vista ravvicinata (artista + coordinate)
-const Z_MIN = 0.52;         // zoom minimo: la mappa riempie sempre lo schermo senza mostrare bordi
+const Z_MIN = 0.36;         // consente di zoomare più indietro mantenendo la coerenza della mappa
 const Z_MAX = 1.85;
 
-// Settori principali richiesti + fallback per gli altri generi in data/albums.txt
+// Macro-regioni con coerenza climatica:
+// 1. Ovest/Nord-Ovest -> Montagne e Rocce (Rock, Rock Alt, Post Rock, Metal, Punk)
+// 2. Centro-Sud -> Valle dei Laghi e Boschi (Jazz, Neo Soul, Soul, Indie Folk, Album live)
+// 3. Nord-Est -> Ghiacciai e Tundra (Hip-hop, R&B)
+// 4. Sud-Est -> Pianure e Colline Soleggiate (Pop, Pop Alternative)
 const SECTOR_PRESETS = {
-  "g-jazz": {
-    sectorName: "Settore Elettro",
-    biome: "Ionico",
-    cx: 660, cy: 560, radius: 245,
-    color: "#3f8ec4", fill: "rgba(56, 128, 190, 0.14)", stroke: "rgba(92, 168, 224, 0.48)",
-    code: "E-01"
-  },
-  "g-hip-hop": {
-    sectorName: "Settore Ghiaccio",
-    biome: "Cristallino",
-    cx: 2500, cy: 560, radius: 255,
-    color: "#6ba9c9", fill: "rgba(115, 178, 214, 0.13)", stroke: "rgba(155, 212, 240, 0.46)",
-    code: "G-02"
-  },
+  // --- 1. CATENA MONTUOSA / VULCANICA (Ovest) ---
   "g-rock": {
-    sectorName: "Settore Lava",
+    sectorName: "Terre di Rock",
     biome: "Magmatico",
-    cx: 660, cy: 1620, radius: 245,
-    color: "#b85843", fill: "rgba(176, 72, 52, 0.15)", stroke: "rgba(214, 108, 82, 0.48)",
-    code: "L-03"
-  },
-  "g-pop": {
-    sectorName: "Settore Montagna",
-    biome: "Topografico",
-    cx: 2500, cy: 1620, radius: 245,
-    color: "#5c8f78", fill: "rgba(82, 138, 112, 0.14)", stroke: "rgba(118, 176, 148, 0.46)",
-    code: "M-04"
-  },
-  // Settori derivati / complementari per i generi presenti in data/albums.txt
-  "g-pop-alternative": {
-    sectorName: "Settore Faglia",
-    biome: "Ardesia",
-    cx: 1860, cy: 540, radius: 270,
-    color: "#6c879e", fill: "rgba(98, 126, 152, 0.12)", stroke: "rgba(138, 168, 196, 0.36)",
-    code: "F-05"
-  },
-  "g-indie-folk": {
-    sectorName: "Settore Brughiera",
-    biome: "Muschio",
-    cx: 1820, cy: 1120, radius: 245,
-    color: "#7a9163", fill: "rgba(112, 138, 86, 0.12)", stroke: "rgba(148, 176, 116, 0.36)",
-    code: "B-06"
-  },
-  "g-neo-soul": {
-    sectorName: "Settore Nebulosa",
-    biome: "Indaco",
-    cx: 1180, cy: 480, radius: 235,
-    color: "#7b6ea8", fill: "rgba(114, 98, 166, 0.12)", stroke: "rgba(154, 138, 206, 0.36)",
-    code: "N-07"
-  },
-  "g-r-b": {
-    sectorName: "Settore Plasma",
-    biome: "Velluto",
-    cx: 1220, cy: 960, radius: 200,
-    color: "#9a6c8e", fill: "rgba(148, 98, 136, 0.12)", stroke: "rgba(186, 132, 172, 0.36)",
-    code: "P-08"
-  },
-  "g-soul": {
-    sectorName: "Settore Aurora",
-    biome: "Ambra",
-    cx: 600, cy: 1030, radius: 175,
-    color: "#a88b5a", fill: "rgba(164, 134, 82, 0.12)", stroke: "rgba(202, 172, 114, 0.36)",
-    code: "A-09"
-  },
-  "g-rock-alternative": {
-    sectorName: "Settore Basalto",
-    biome: "Rame",
-    cx: 1200, cy: 1460, radius: 185,
-    color: "#9e684e", fill: "rgba(152, 96, 70, 0.12)", stroke: "rgba(190, 128, 100, 0.36)",
-    code: "R-10"
-  },
-  "g-post-rock": {
-    sectorName: "Settore Cenere",
-    biome: "Vulcanico",
-    cx: 1180, cy: 1840, radius: 170,
-    color: "#807b82", fill: "rgba(122, 116, 124, 0.12)", stroke: "rgba(160, 154, 162, 0.36)",
-    code: "C-11"
+    cx: 600, cy: 860, radius: 220,
+    color: "#b85843", fill: "rgba(184, 112, 88, 0.22)", stroke: "rgba(148, 78, 56, 0.5)",
+    code: "M-01"
   },
   "g-metal": {
-    sectorName: "Settore Ossidiana",
+    sectorName: "Picchi di Ferro",
     biome: "Ferroso",
-    cx: 360, cy: 1320, radius: 165,
-    color: "#7f5258", fill: "rgba(122, 76, 82, 0.14)", stroke: "rgba(168, 104, 112, 0.38)",
-    code: "O-12"
+    cx: 410, cy: 520, radius: 195,
+    color: "#7f5258", fill: "rgba(138, 102, 104, 0.22)", stroke: "rgba(102, 70, 72, 0.5)",
+    code: "M-02"
+  },
+  "g-rock-alternative": {
+    sectorName: "Creste di Basalto",
+    biome: "Rame",
+    cx: 880, cy: 540, radius: 205,
+    color: "#9e684e", fill: "rgba(166, 122, 98, 0.2)", stroke: "rgba(128, 88, 66, 0.45)",
+    code: "M-03"
+  },
+  "g-post-rock": {
+    sectorName: "Altopiano di Cenere",
+    biome: "Vulcanico",
+    cx: 900, cy: 1080, radius: 185,
+    color: "#807b82", fill: "rgba(142, 134, 138, 0.2)", stroke: "rgba(102, 96, 100, 0.42)",
+    code: "M-04"
   },
   "g-punk": {
-    sectorName: "Settore Scintilla",
+    sectorName: "Gola di Scintilla",
     biome: "Corallo",
-    cx: 360, cy: 1880, radius: 160,
-    color: "#b06666", fill: "rgba(170, 94, 94, 0.12)", stroke: "rgba(208, 128, 128, 0.36)",
-    code: "S-13"
+    cx: 380, cy: 1120, radius: 175,
+    color: "#b06666", fill: "rgba(190, 118, 112, 0.2)", stroke: "rgba(146, 78, 74, 0.45)",
+    code: "M-05"
+  },
+
+  // --- 2. VALLE DEI LAGHI (Centro-Sud / Clima Temperato Umido) ---
+  "g-jazz": {
+    sectorName: "Lago Ionico",
+    biome: "Ionico",
+    cx: 1320, cy: 1520, radius: 230,
+    color: "#3f8ec4", fill: "rgba(108, 168, 198, 0.22)", stroke: "rgba(68, 124, 152, 0.45)",
+    code: "L-01"
+  },
+  "g-neo-soul": {
+    sectorName: "Sponde di Nebulosa",
+    biome: "Indaco",
+    cx: 1720, cy: 1380, radius: 225,
+    color: "#7b6ea8", fill: "rgba(142, 132, 178, 0.2)", stroke: "rgba(96, 86, 132, 0.42)",
+    code: "L-02"
+  },
+  "g-soul": {
+    sectorName: "Baia d'Aurora",
+    biome: "Ambra",
+    cx: 1120, cy: 1840, radius: 175,
+    color: "#a88b5a", fill: "rgba(190, 164, 118, 0.2)", stroke: "rgba(142, 116, 76, 0.42)",
+    code: "L-03"
+  },
+  "g-indie-folk": {
+    sectorName: "Boschi di Brughiera",
+    biome: "Muschio",
+    cx: 1620, cy: 1820, radius: 235,
+    color: "#7a9163", fill: "rgba(132, 160, 108, 0.22)", stroke: "rgba(88, 112, 68, 0.44)",
+    code: "L-04"
   },
   "g-album-live": {
-    sectorName: "Settore Arena",
+    sectorName: "Anfiteatro del Lago",
     biome: "Stratosfera",
-    cx: 2040, cy: 1820, radius: 225,
-    color: "#5f7ea3", fill: "rgba(88, 118, 156, 0.12)", stroke: "rgba(128, 162, 202, 0.36)",
-    code: "V-14"
+    cx: 2040, cy: 1760, radius: 205,
+    color: "#5f7ea3", fill: "rgba(116, 146, 178, 0.2)", stroke: "rgba(76, 102, 132, 0.42)",
+    code: "L-05"
+  },
+
+  // --- 3. TUNDRA E GHIACCIAI (Nord-Est / Clima Freddo Artico) ---
+  "g-hip-hop": {
+    sectorName: "Ghiacciai del Nord",
+    biome: "Cristallino",
+    cx: 2380, cy: 520, radius: 255,
+    color: "#6ba9c9", fill: "rgba(154, 206, 232, 0.28)", stroke: "rgba(92, 148, 178, 0.48)",
+    code: "G-01"
+  },
+  "g-r-b": {
+    sectorName: "Distesa di Brina",
+    biome: "Velluto",
+    cx: 2760, cy: 840, radius: 215,
+    color: "#9a6c8e", fill: "rgba(178, 152, 184, 0.24)", stroke: "rgba(128, 98, 134, 0.45)",
+    code: "G-02"
+  },
+
+  // --- 4. COLLINE SOLEGGIATE (Centro-Est / Clima Mite) ---
+  "g-pop": {
+    sectorName: "Colline del Sole",
+    biome: "Topografico",
+    cx: 2580, cy: 1480, radius: 235,
+    color: "#5c8f78", fill: "rgba(122, 174, 144, 0.22)", stroke: "rgba(76, 122, 96, 0.45)",
+    code: "C-01"
+  },
+  "g-pop-alternative": {
+    sectorName: "Altipiano della Brezza",
+    biome: "Ardesia",
+    cx: 1860, cy: 760, radius: 250,
+    color: "#6c879e", fill: "rgba(148, 172, 186, 0.2)", stroke: "rgba(96, 118, 134, 0.42)",
+    code: "C-02"
   }
 };
 
@@ -734,6 +744,34 @@ function buildAtlasSVG() {
 
   // Base terreno
   svg.append(elSVG("rect", { x: 0, y: 0, width: WORLD_W, height: WORLD_H, fill: "url(#space-grad)" }));
+
+  // Macchie macro-climatiche che raggruppano i generi affini con coerenza geografica
+  const macroLayer = elSVG("g");
+  // Ovest: Catena Montuosa / Rocciosa (Rock, Metal, Rock Alt, Post Rock, Punk)
+  macroLayer.append(elSVG("ellipse", { cx: 640, cy: 820, rx: 690, ry: 590, fill: "#d9c9b8", opacity: "0.72" }));
+  // Nord-Est: Tundra e Ghiacciai (Hip-hop, R&B)
+  macroLayer.append(elSVG("ellipse", { cx: 2560, cy: 650, rx: 660, ry: 520, fill: "#d8eaf2", opacity: "0.8" }));
+  // Centro-Sud: Valle dei Laghi e Boschi (Jazz, Neo Soul, Soul, Indie Folk, Album live)
+  macroLayer.append(elSVG("ellipse", { cx: 1580, cy: 1640, rx: 820, ry: 560, fill: "#c7dfc2", opacity: "0.7" }));
+  // Centro-Est: Colline Soleggiate (Pop, Pop Alternative)
+  macroLayer.append(elSVG("ellipse", { cx: 2420, cy: 1480, rx: 560, ry: 440, fill: "#e3e8c0", opacity: "0.62" }));
+  svg.append(macroLayer);
+
+  // Etichette delle grandi macro-regioni (visibili in vista d'alto)
+  const macroLabels = elSVG("g", {
+    "font-family": '"Helvetica Neue",Helvetica,Arial,sans-serif',
+    "font-weight": 800, "letter-spacing": "0.22em", "text-anchor": "middle", opacity: "0.38"
+  });
+  [
+    { x: 640, y: 230, t: "CATENA MONTUOSA", c: "#6b4e3d" },
+    { x: 2560, y: 210, t: "TERRE DEL GHIACCIO", c: "#436c82" },
+    { x: 1580, y: 2090, t: "VALLE DEI LAGHI", c: "#3f634a" }
+  ].forEach(m => {
+    const el = elSVG("text", { x: m.x, y: m.y, fill: m.c, "font-size": 42 });
+    el.textContent = m.t;
+    macroLabels.append(el);
+  });
+  svg.append(macroLabels);
 
   // Macchie morbide di prato / collina pastello su tutto lo sfondo
   const hillRng = mulberry32(421977);
