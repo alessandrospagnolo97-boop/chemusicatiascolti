@@ -796,55 +796,204 @@ function buildAtlasSVG() {
   frame.append(elSVG("rect", { x: 64, y: 64, width: WORLD_W - 128, height: WORLD_H - 128, stroke: "rgba(126,200,255,0.12)", "stroke-width": 1 }));
   svg.append(frame);
 
-  // Biomi dei settori (forme organiche / cerchi concentrici a bassa saturazione)
+  // Helper per disegnare i biomi in stile mappa illustrata (bassa saturazione)
+  function drawOrganicBlob(parent, cx, cy, rx, ry, seed, fill, stroke, strokeW, dash) {
+    const r = mulberry32(seed);
+    const pts = [];
+    const steps = 18;
+    for (let i = 0; i < steps; i++) {
+      const a = (Math.PI * 2 * i) / steps;
+      const w = 0.84 + r() * 0.3;
+      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
+    }
+    let d = "";
+    for (let i = 0; i < steps; i++) {
+      const p0 = pts[(i - 1 + steps) % steps];
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % steps];
+      const mx1 = (p0[0] + p1[0]) / 2, my1 = (p0[1] + p1[1]) / 2;
+      const mx2 = (p1[0] + p2[0]) / 2, my2 = (p1[1] + p2[1]) / 2;
+      if (i === 0) d += "M " + mx1.toFixed(1) + " " + my1.toFixed(1);
+      d += " Q " + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + " " + mx2.toFixed(1) + " " + my2.toFixed(1);
+    }
+    d += " Z";
+    const attrs = { d, fill, stroke, "stroke-width": strokeW || 1.4, "stroke-linejoin": "round" };
+    if (dash) attrs["stroke-dasharray"] = dash;
+    parent.append(elSVG("path", attrs));
+  }
+
+  function drawMountainRange(parent, cx, cy, r, stroke, fill) {
+    // Catena montuosa disegnata con versanti ombreggiati e creste
+    const peaks = [
+      { dx: -r * 0.58, dy: r * 0.42, w: r * 0.56, h: r * 0.62 },
+      { dx: r * 0.48, dy: r * 0.48, w: r * 0.52, h: r * 0.54 },
+      { dx: -r * 0.08, dy: r * 0.35, w: r * 0.72, h: r * 0.85 },
+      { dx: r * 0.16, dy: r * 0.62, w: r * 0.48, h: r * 0.44 }
+    ];
+    peaks.forEach(p => {
+      const px = cx + p.dx, py = cy + p.dy;
+      const lx = px - p.w, rx = px + p.w, ty = py - p.h;
+      // Corpo montagna
+      parent.append(elSVG("path", {
+        d: `M ${lx} ${py} L ${px} ${ty} L ${rx} ${py} Z`,
+        fill: "rgba(32,54,44,0.42)", stroke, "stroke-width": 1.6, "stroke-linejoin": "round"
+      }));
+      // Ombra sul versante destro (tratteggio)
+      parent.append(elSVG("path", {
+        d: `M ${px} ${ty} L ${rx} ${py} L ${px + p.w * 0.18} ${py} Z`,
+        fill: "rgba(92,143,120,0.16)", stroke: "none"
+      }));
+      for (let t = 0.25; t < 0.9; t += 0.2) {
+        const hx1 = px + p.w * t * 0.25, hy1 = ty + p.h * t;
+        const hx2 = px + p.w * t, hy2 = ty + p.h * t;
+        parent.append(elSVG("line", {
+          x1: hx1, y1: hy1, x2: hx2, y2: hy2,
+          stroke, "stroke-width": 1, opacity: "0.35"
+        }));
+      }
+      // Cappuccio nevoso
+      parent.append(elSVG("path", {
+        d: `M ${px} ${ty} L ${px - p.w * 0.26} ${ty + p.h * 0.28} L ${px - p.w * 0.08} ${ty + p.h * 0.23} L ${px + p.w * 0.08} ${ty + p.h * 0.3} L ${px + p.w * 0.26} ${ty + p.h * 0.26} Z`,
+        fill: "rgba(198,224,212,0.22)", stroke, "stroke-width": 1
+      }));
+    });
+    // Piccoli pini stilizzati ai piedi delle montagne
+    const pines = [[-r * 0.72, r * 0.56], [-r * 0.42, r * 0.68], [r * 0.56, r * 0.64], [r * 0.74, r * 0.48], [-r * 0.18, r * 0.74]];
+    pines.forEach(([dx, dy]) => {
+      const tx = cx + dx, ty = cy + dy;
+      parent.append(elSVG("path", {
+        d: `M ${tx} ${ty - 18} L ${tx - 9} ${ty} L ${tx + 9} ${ty} Z M ${tx} ${ty - 10} L ${tx - 11} ${ty + 10} L ${tx + 11} ${ty + 10} Z`,
+        fill: "rgba(82,138,112,0.26)", stroke, "stroke-width": 1
+      }));
+    });
+  }
+
+  function drawVolcanoBiome(parent, cx, cy, r, stroke) {
+    // Vulcani con crateri e fiumi di lava ramificati
+    const cones = [
+      { dx: -r * 0.22, dy: r * 0.26, w: r * 0.62, h: r * 0.68 },
+      { dx: r * 0.36, dy: r * 0.42, w: r * 0.44, h: r * 0.46 }
+    ];
+    cones.forEach(c => {
+      const x = cx + c.dx, y = cy + c.dy;
+      const topY = y - c.h;
+      parent.append(elSVG("path", {
+        d: `M ${x - c.w} ${y} Q ${x - c.w * 0.42} ${y - c.h * 0.35} ${x - c.w * 0.2} ${topY} L ${x + c.w * 0.2} ${topY} Q ${x + c.w * 0.42} ${y - c.h * 0.35} ${x + c.w} ${y} Z`,
+        fill: "rgba(82,30,24,0.45)", stroke, "stroke-width": 1.7, "stroke-linejoin": "round"
+      }));
+      // Cratere luminoso
+      parent.append(elSVG("ellipse", {
+        cx: x, cy: topY, rx: c.w * 0.2, ry: 8,
+        fill: "rgba(218,98,64,0.4)", stroke: "#e28a6c", "stroke-width": 1.2
+      }));
+      // Colate di lava
+      parent.append(elSVG("path", {
+        d: `M ${x - 8} ${topY + 4} Q ${x - 24} ${topY + c.h * 0.32} ${x - 10} ${topY + c.h * 0.56} T ${x - 28} ${y + 12}`,
+        fill: "none", stroke: "#d97555", "stroke-width": 3, "stroke-linecap": "round", opacity: "0.55"
+      }));
+      parent.append(elSVG("path", {
+        d: `M ${x + 6} ${topY + 4} Q ${x + 28} ${topY + c.h * 0.3} ${x + 14} ${topY + c.h * 0.62} T ${x + 34} ${y + 18}`,
+        fill: "none", stroke: "#d97555", "stroke-width": 2.4, "stroke-linecap": "round", opacity: "0.48"
+      }));
+      // Sbuffi di fumo
+      parent.append(elSVG("path", {
+        d: `M ${x - 10} ${topY - 12} Q ${x - 28} ${topY - 34} ${x - 6} ${topY - 52} Q ${x + 22} ${topY - 68} ${x + 42} ${topY - 50}`,
+        fill: "none", stroke: "rgba(214,158,140,0.28)", "stroke-width": 4, "stroke-linecap": "round"
+      }));
+    });
+    // Fratture magmatiche sul terreno
+    parent.append(elSVG("path", {
+      d: `M ${cx - r * 0.85} ${cy + r * 0.48} L ${cx - r * 0.45} ${cy + r * 0.56} L ${cx - r * 0.15} ${cy + r * 0.72} L ${cx + r * 0.25} ${cy + r * 0.66} L ${cx + r * 0.72} ${cy + r * 0.8}`,
+      fill: "none", stroke: "#d1684b", "stroke-width": 1.8, "stroke-dasharray": "6 4", opacity: "0.42"
+    }));
+  }
+
+  function drawIceBiome(parent, cx, cy, r, stroke) {
+    // Cristalli di ghiaccio, picchi glaciali e fiocchi disegnati
+    const shards = [
+      [cx - r * 0.58, cy + r * 0.12, 34, 86],
+      [cx - r * 0.36, cy + r * 0.28, 28, 68],
+      [cx + r * 0.46, cy + r * 0.18, 36, 92],
+      [cx + r * 0.68, cy + r * 0.34, 24, 58]
+    ];
+    shards.forEach(([sx, sy, w, h]) => {
+      parent.append(elSVG("path", {
+        d: `M ${sx - w} ${sy} L ${sx - w * 0.25} ${sy - h} L ${sx + w * 0.2} ${sy - h * 0.82} L ${sx + w} ${sy} L ${sx} ${sy + 14} Z`,
+        fill: "rgba(130,196,230,0.16)", stroke, "stroke-width": 1.4, "stroke-linejoin": "round"
+      }));
+      parent.append(elSVG("line", {
+        x1: sx - w * 0.25, y1: sy - h, x2: sx, y2: sy + 14,
+        stroke: "rgba(210,240,255,0.4)", "stroke-width": 1
+      }));
+    });
+    // Grandi fiocchi / cristalli esagonali
+    const flakes = [[cx - r * 0.62, cy - r * 0.42, 26], [cx + r * 0.6, cy - r * 0.38, 22], [cx, cy + r * 0.62, 20]];
+    flakes.forEach(([fx, fy, fr]) => {
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        const x2 = fx + Math.cos(a) * fr, y2 = fy + Math.sin(a) * fr;
+        parent.append(elSVG("line", { x1: fx, y1: fy, x2, y2, stroke, "stroke-width": 1.3, opacity: "0.52" }));
+        const bx = fx + Math.cos(a) * fr * 0.62, by = fy + Math.sin(a) * fr * 0.62;
+        parent.append(elSVG("line", { x1: bx, y1: by, x2: bx + Math.cos(a + 0.7) * 7, y2: by + Math.sin(a + 0.7) * 7, stroke, "stroke-width": 1, opacity: "0.45" }));
+        parent.append(elSVG("line", { x1: bx, y1: by, x2: bx + Math.cos(a - 0.7) * 7, y2: by + Math.sin(a - 0.7) * 7, stroke, "stroke-width": 1, opacity: "0.45" }));
+      }
+    });
+    // Crepe nel ghiaccio
+    parent.append(elSVG("path", {
+      d: `M ${cx - r * 0.85} ${cy + r * 0.55} L ${cx - r * 0.3} ${cy + r * 0.42} L ${cx + r * 0.15} ${cy + r * 0.58} L ${cx + r * 0.78} ${cy + r * 0.48}`,
+      fill: "none", stroke: "rgba(185,228,250,0.34)", "stroke-width": 1.3
+    }));
+  }
+
+  function drawElectroBiome(parent, cx, cy, r, stroke) {
+    // Nuvole ioniche, fulmini disegnati e bobine/onde elettromagnetiche
+    const bolts = [
+      `M ${cx - r * 0.58} ${cy - r * 0.52} L ${cx - r * 0.42} ${cy - r * 0.18} L ${cx - r * 0.54} ${cy - r * 0.14} L ${cx - r * 0.3} ${cy + r * 0.24}`,
+      `M ${cx + r * 0.56} ${cy - r * 0.44} L ${cx + r * 0.42} ${cy - r * 0.12} L ${cx + r * 0.54} ${cy - r * 0.08} L ${cx + r * 0.34} ${cy + r * 0.28}`,
+      `M ${cx - r * 0.12} ${cy + r * 0.28} L ${cx + r * 0.04} ${cy + r * 0.46} L ${cx - r * 0.08} ${cy + r * 0.5} L ${cx + r * 0.12} ${cy + r * 0.78}`
+    ];
+    bolts.forEach(d => {
+      parent.append(elSVG("path", {
+        d, fill: "none", stroke: "#7bc6f5", "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: "0.48"
+      }));
+    });
+    // Onde concentriche / archi elettromagnetici
+    for (let k = 0.58; k <= 0.92; k += 0.17) {
+      parent.append(elSVG("circle", {
+        cx, cy, r: r * k, fill: "none", stroke, "stroke-width": 1, "stroke-dasharray": "4 8", opacity: "0.4"
+      }));
+    }
+    // Nuvole di tempesta stilizzate in alto
+    parent.append(elSVG("path", {
+      d: `M ${cx - r * 0.75} ${cy - r * 0.52} Q ${cx - r * 0.65} ${cy - r * 0.72} ${cx - r * 0.42} ${cy - r * 0.66} Q ${cx - r * 0.22} ${cy - r * 0.82} ${cx} ${cy - r * 0.64} Q ${cx + r * 0.28} ${cy - r * 0.8} ${cx + r * 0.52} ${cy - r * 0.62} Q ${cx + r * 0.76} ${cy - r * 0.66} ${cx + r * 0.8} ${cy - r * 0.46}`,
+      fill: "rgba(56,128,190,0.14)", stroke, "stroke-width": 1.3, opacity: "0.55"
+    }));
+  }
+
+  // Biomi dei settori con disegni cartografici a bassa saturazione
   const biomeLayer = elSVG("g");
   const labelLayer = elSVG("g");
 
-  sectors.forEach(sec => {
+  sectors.forEach((sec, idx) => {
     const g = elSVG("g");
-    // Alone esterno sfumato del bioma
-    g.append(elSVG("circle", {
-      cx: sec.cx, cy: sec.cy, r: sec.radius + 42,
-      fill: sec.fill, stroke: sec.stroke, "stroke-width": 1.2,
-      "stroke-dasharray": "8 8", opacity: "0.75"
-    }));
-    // Anello orbitale interno
-    g.append(elSVG("circle", {
-      cx: sec.cx, cy: sec.cy, r: sec.radius - 12,
-      fill: "none", stroke: sec.stroke, "stroke-width": 1, opacity: "0.35"
-    }));
-    // Dettaglio grafico per bioma principale
-    if (sec.biome === "Topografico") {
-      // Curve di livello per Settore Montagna
-      for (let k = 0.45; k <= 0.85; k += 0.2) {
-        g.append(elSVG("ellipse", {
-          cx: sec.cx, cy: sec.cy, rx: sec.radius * k, ry: sec.radius * (k * 0.72),
-          fill: "none", stroke: sec.stroke, "stroke-width": 1, opacity: "0.35"
-        }));
-      }
-    } else if (sec.biome === "Cristallino") {
-      // Esagono cristallino per Settore Ghiaccio
-      const pts = [];
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI / 3) * i - Math.PI / 6;
-        pts.push((sec.cx + Math.cos(a) * sec.radius * 0.82).toFixed(1) + "," + (sec.cy + Math.sin(a) * sec.radius * 0.82).toFixed(1));
-      }
-      g.append(elSVG("polygon", {
-        points: pts.join(" "), fill: "none", stroke: sec.stroke, "stroke-width": 1.2, opacity: "0.45"
-      }));
-    } else if (sec.biome === "Ionico") {
-      // Croce ionica / onde per Settore Elettro
-      g.append(elSVG("line", { x1: sec.cx - sec.radius, y1: sec.cy, x2: sec.cx + sec.radius, y2: sec.cy, stroke: sec.stroke, "stroke-width": 1, opacity: "0.28" }));
-      g.append(elSVG("line", { x1: sec.cx, y1: sec.cy - sec.radius, x2: sec.cx, y2: sec.cy + sec.radius, stroke: sec.stroke, "stroke-width": 1, opacity: "0.28" }));
-    } else if (sec.biome === "Magmatico") {
-      // Fissure / anelli irregolari per Settore Lava
-      g.append(elSVG("circle", { cx: sec.cx, cy: sec.cy, r: sec.radius * 0.52, fill: "rgba(184,88,67,0.12)", stroke: sec.stroke, "stroke-width": 1.5, opacity: "0.5" }));
+    // Contorno organico tipo isola/regione disegnata a mano
+    drawOrganicBlob(g, sec.cx, sec.cy, sec.radius + 48, sec.radius + 34, 900 + idx * 71, sec.fill, sec.stroke, 1.8, null);
+    drawOrganicBlob(g, sec.cx, sec.cy, sec.radius + 16, sec.radius + 8, 1200 + idx * 53, "none", sec.stroke, 1.0, "6 7");
+
+    // Disegni dedicati ai 4 biomi principali
+    if (sec.biome === "Topografico") drawMountainRange(g, sec.cx, sec.cy, sec.radius, sec.stroke, sec.fill);
+    else if (sec.biome === "Cristallino") drawIceBiome(g, sec.cx, sec.cy, sec.radius, sec.stroke);
+    else if (sec.biome === "Ionico") drawElectroBiome(g, sec.cx, sec.cy, sec.radius, sec.stroke);
+    else if (sec.biome === "Magmatico") drawVolcanoBiome(g, sec.cx, sec.cy, sec.radius, sec.stroke);
+    else {
+      // Piccole curve di livello per i settori di fallback
+      drawOrganicBlob(g, sec.cx, sec.cy, sec.radius * 0.62, sec.radius * 0.52, 1600 + idx * 37, "none", sec.stroke, 0.9, "3 5");
     }
     biomeLayer.append(g);
 
     // Etichetta cartografica del settore (visibile in Macro, attenuata in Close)
     const title = elSVG("text", {
-      x: sec.cx, y: sec.cy - sec.radius - 18,
+      x: sec.cx, y: sec.cy - sec.radius - 28,
       "text-anchor": "middle", fill: "#eef2f7",
       class: "sector-label-macro",
       "font-family": '"Helvetica Neue",Helvetica,Arial,sans-serif',
@@ -853,7 +1002,7 @@ function buildAtlasSVG() {
     title.textContent = sec.sectorName.toUpperCase();
 
     const sub = elSVG("text", {
-      x: sec.cx, y: sec.cy - sec.radius + 6,
+      x: sec.cx, y: sec.cy - sec.radius - 4,
       "text-anchor": "middle", fill: sec.color,
       class: "sector-sub",
       "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
