@@ -441,10 +441,10 @@ const WORLD_W = 3200;
 const WORLD_H = 2200;
 
 // Soglie di zoom semantico
-const Z_MACRO_MAX = 0.62;   // sotto: vista d'alto (nomi settori, copertine pulite)
+const Z_MACRO_MAX = 0.72;   // sotto: vista d'alto (nomi settori, copertine pulite)
 const Z_CLOSE_MIN = 1.15;   // sopra: vista ravvicinata (artista + coordinate)
-const Z_MIN = 0.24;
-const Z_MAX = 2.1;
+const Z_MIN = 0.52;         // zoom minimo: la mappa riempie sempre lo schermo senza mostrare bordi
+const Z_MAX = 1.85;
 
 // Settori principali richiesti + fallback per gli altri generi in data/albums.txt
 const SECTOR_PRESETS = {
@@ -609,17 +609,22 @@ function updateSemanticZoom() {
 }
 
 function clampCamera() {
-  // Mantiene il mondo finito sempre raggiungibile senza perdersi nel vuoto
+  // Impedisce di uscire dal terreno: nessun bordo visibile (effetto mappa infinita)
   const vw = window.innerWidth, vh = window.innerHeight;
-  const padX = vw * 0.45, padY = vh * 0.45;
-  const minTx = Math.min(padX, vw - WORLD_W * z - padX);
-  const maxTx = Math.max(vw - WORLD_W * z - padX, padX);
-  const minTy = Math.min(padY, vh - WORLD_H * z - padY);
-  const maxTy = Math.max(vh - WORLD_H * z - padY, padY);
-  if (tx < minTx) tx = minTx;
-  if (tx > maxTx) tx = maxTx;
-  if (ty < minTy) ty = minTy;
-  if (ty > maxTy) ty = maxTy;
+  const minTx = vw - WORLD_W * z;
+  const minTy = vh - WORLD_H * z;
+  if (minTx < 0) {
+    if (tx < minTx) tx = minTx;
+    if (tx > 0) tx = 0;
+  } else {
+    tx = minTx / 2;
+  }
+  if (minTy < 0) {
+    if (ty < minTy) ty = minTy;
+    if (ty > 0) ty = 0;
+  } else {
+    ty = minTy / 2;
+  }
 }
 
 function applyCamera() {
@@ -641,12 +646,12 @@ function setZoomAt(nz, sx, sy) {
 }
 
 function fitAllTransform() {
+  // Zoom minimo che copre sempre l'intero schermo (senza mostrare bordi vuoti)
   const vw = window.innerWidth, vh = window.innerHeight;
-  const topPad = 64, botPad = 76, sidePad = 24;
-  const fitZ = clampZ(Math.min((vw - sidePad * 2) / WORLD_W, (vh - topPad - botPad) / WORLD_H));
-  const fitTx = (vw - WORLD_W * fitZ) / 2;
-  const fitTy = topPad + (vh - topPad - botPad - WORLD_H * fitZ) / 2;
-  return { tx: fitTx, ty: fitTy, z: fitZ };
+  const coverZ = clampZ(Math.max(vw / WORLD_W, vh / WORLD_H, Z_MIN));
+  const fitTx = (vw - WORLD_W * coverZ) / 2;
+  const fitTy = (vh - WORLD_H * coverZ) / 2;
+  return { tx: fitTx, ty: fitTy, z: coverZ };
 }
 
 function sectorTransform(sec) {
@@ -1013,9 +1018,8 @@ function buildAtlasSVG() {
 
   sectors.forEach((sec, idx) => {
     const g = elSVG("g");
-    // Contorno organico tipo isola/regione disegnata a mano
-    drawOrganicBlob(g, sec.cx, sec.cy, sec.radius + 48, sec.radius + 34, 900 + idx * 71, sec.fill, sec.stroke, 1.8, null);
-    drawOrganicBlob(g, sec.cx, sec.cy, sec.radius + 16, sec.radius + 8, 1200 + idx * 53, "none", sec.stroke, 1.0, "6 7");
+    // Macchia pastello morbida senza bordi netti per integrarsi nel terreno
+    drawOrganicBlob(g, sec.cx, sec.cy, sec.radius + 54, sec.radius + 38, 900 + idx * 71, sec.fill, "none", 0, null);
 
     // Disegni dedicati ai 4 biomi principali
     if (sec.biome === "Topografico") drawMountainRange(g, sec.cx, sec.cy, sec.radius, sec.stroke, sec.fill);
@@ -1052,46 +1056,7 @@ function buildAtlasSVG() {
   });
   svg.append(biomeLayer);
 
-  // Sentieri tratteggiati tra settori principali
-  const routes = elSVG("g");
-  HYPERSPACE_ROUTES.forEach(rt => {
-    const a = sectorMap.get(rt.from);
-    const b = sectorMap.get(rt.to);
-    if (!a || !b) return;
-    const mx = (a.cx + b.cx) / 2;
-    const my = (a.cy + b.cy) / 2;
-    // Leggera curvatura verso il centro dell'atlante
-    const qx = mx + (WORLD_W / 2 - mx) * 0.16;
-    const qy = my + (WORLD_H / 2 - my) * 0.16;
-    const d = "M " + a.cx + " " + a.cy + " Q " + qx + " " + qy + " " + b.cx + " " + b.cy;
-
-    routes.append(elSVG("path", {
-      d, fill: "none", stroke: "rgba(96, 76, 56, 0.55)",
-      "stroke-width": 3, "stroke-dasharray": "10 10", "stroke-linecap": "round"
-    }));
-    const rLabel = elSVG("text", {
-      x: qx, y: qy - 12, "text-anchor": "middle",
-      fill: "#5a4a3a", stroke: "rgba(246,239,224,0.85)", "stroke-width": 4, "paint-order": "stroke",
-      "font-family": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
-      "font-size": 12, "font-weight": 600, "letter-spacing": "0.12em"
-    });
-    rLabel.textContent = rt.label;
-    routes.append(rLabel);
-  });
-  svg.append(routes, labelLayer);
-
-  // Rosa dei venti / Bussola disegnata in basso a destra
-  const compass = elSVG("g", { transform: "translate(3020, 2020)", opacity: "0.7" });
-  compass.append(
-    elSVG("circle", { cx: 0, cy: 0, r: 44, fill: "rgba(252,246,234,0.7)", stroke: "#6c5a4a", "stroke-width": 2 }),
-    elSVG("line", { x1: 0, y1: -54, x2: 0, y2: 54, stroke: "#6c5a4a", "stroke-width": 1.6 }),
-    elSVG("line", { x1: -54, y1: 0, x2: 54, y2: 0, stroke: "#6c5a4a", "stroke-width": 1.6 }),
-    elSVG("polygon", { points: "0,-40 7,0 0,8 -7,0", fill: "#c96f4b", stroke: "#6c5a4a", "stroke-width": 1.2 })
-  );
-  const nTxt = elSVG("text", { x: 0, y: -62, "text-anchor": "middle", fill: "#5a4a3a", "font-family": "ui-monospace,monospace", "font-size": 14, "font-weight": 700, "letter-spacing": "0.1em" });
-  nTxt.textContent = "N";
-  compass.append(nTxt);
-  svg.append(compass);
+  svg.append(labelLayer);
 }
 
 /* =====================================================================
